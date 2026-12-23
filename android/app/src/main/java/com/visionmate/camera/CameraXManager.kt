@@ -171,9 +171,14 @@ class CameraXManager(
      */
     suspend fun decodeUriToBitmap(uri: Uri, maxEdge: Int = 2048): Bitmap = withContext(Dispatchers.IO) {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        context.contentResolver.openInputStream(uri)?.use { stream ->
+        val boundsStream = context.contentResolver.openInputStream(uri)
+            ?: throw IllegalArgumentException("Could not open selected image.")
+        boundsStream.use { stream ->
             BitmapFactory.decodeStream(stream, null, bounds)
-        } ?: throw IllegalArgumentException("Could not open selected image.")
+        }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            throw IllegalArgumentException("Selected file is not a supported image.")
+        }
 
         val longest = max(bounds.outWidth, bounds.outHeight).coerceAtLeast(1)
         var sampleSize = 1

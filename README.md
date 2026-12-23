@@ -25,6 +25,43 @@ VisionMate lets you simply **open the app and speak** (*"What's in front of me?"
 
 ---
 
+## Live Demo & Screenshots
+
+All captures below are recorded **directly on a real POCO X4 Pro 5G** (Snapdragon 695, 8 GB RAM, Android 13) running **`VisionMate v1.0.0-beta1`** fully offline with **`VisionPsy2-850M`** active.
+
+<table align="center">
+  <tr>
+    <td align="center" width="320">
+      <a href="docs/media/visionmate-demo.mp4">
+        <img src="docs/media/visionmate-demo.gif" alt="VisionMate live demo recording showing Visi Live English and Hindi voice modes, Settings compatibility checks, on-device VisionPsy2-850M scene description, and instant follow-up Q&A" width="260" />
+      </a>
+      <br />
+      <sub><strong><a href="docs/media/visionmate-demo.mp4">▶ Watch Full MP4 Screen Recording (24s, 1.3 MB)</a></strong></sub>
+    </td>
+    <td valign="middle">
+      <ul>
+        <li><strong>Hands-free launch:</strong> Opens directly into <em>"Listening… ask Visi anything"</em></li>
+        <li><strong>One-tap / voice Hindi switch:</strong> Full Devanagari UI &amp; offline <code>hi-IN</code> voice (<em>"सुन रहा हूँ… कुछ भी पूछें"</em>)</li>
+        <li><strong>Safety-first compatibility card:</strong> Checks RAM, free storage, and 64-bit ARM before enabling downloads</li>
+        <li><strong>Fast follow-up Q&amp;A:</strong> Reuses the photo's KV cache on-device to answer follow-ups in <strong>~2.5 s</strong></li>
+      </ul>
+      <p><em>Tip: Click the animation above to play or download the crisp 540×1200 MP4 walkthrough.</em></p>
+    </td>
+  </tr>
+</table>
+
+<div align="center">
+
+| Visi Live (English) | Visi Live (Hindi · Live Camera) | Streaming AI Description |
+| :---: | :---: | :---: |
+| <img src="docs/media/screenshots/01-visi-live-english.png" alt="VisionMate home screen in English showing the glowing Visi Live orb with 'Listening… ask Visi anything', Read Text button, and Describe Scene button" width="220" /> | <img src="docs/media/screenshots/02-visi-live-hindi.png" alt="VisionMate live camera screen in Hindi showing 'सुन रहा हूँ… कुछ भी पूछें', टेक्स्ट पढ़ें, and दृश्य बताएँ" width="220" /> | <img src="docs/media/screenshots/03-scene-description.png" alt="VisionMate View result screen showing VisionPsy2 AI describing two light blue and white striped ceramic cups on saucers with voice follow-up chips" width="220" /> |
+| **KV-Cached Follow-Up Q&A** | **Offline Voices & Accessibility** | **Compatibility & Active AI Brain** |
+| <img src="docs/media/screenshots/04-followup-qa.png" alt="VisionMate follow-up thread answering 'What are the main colors and materials you see?' in seconds using the same photo's cached context" width="220" /> | <img src="docs/media/screenshots/05-settings-voices.png" alt="VisionMate Settings screen showing English (en-IN) and Hindi (hi-IN) offline voices ready plus Audio and Accessibility toggles" width="220" /> | <img src="docs/media/screenshots/06-compatibility-ai-brain.png" alt="VisionMate Settings showing Compatible (7.3 GB RAM, 6.4 GB free, 64-bit ARM), VisionPsy2-850M Active with SHA-256 checksum, and Zero-Data NGO sideload button" width="220" /> |
+
+</div>
+
+---
+
 ## Quick Start for Users (No Coding Needed!)
 
 ### Step 1: Download & Install the App

@@ -16,6 +16,13 @@ First public open-source beta of **VisionMate** — a free, privacy-first, offli
 3. Open **VisionMate** → choose English/Hindi → allow Camera & Mic.
 4. For natural AI scene descriptions, open **Settings** → check compatibility → tap **Download Offline AI Brain (~578 MB)**.
 
+## Demo
+- **Screen Recording (24s, MP4):** https://raw.githubusercontent.com/KuldeepxAI/visionmate/main/docs/media/visionmate-demo.mp4
+- **Screenshots & GIF Walkthrough:** See the [README](https://github.com/KuldeepxAI/visionmate#live-demo--screenshots)
+
+## Beta Patch Included
+- Fixed **"Pick photo from device"** failing with `"Could not open selected image."` (`BitmapFactory.decodeStream` returns `null` when `inJustDecodeBounds = true`). Verified live on POCO X4 Pro 5G with `VisionPsy2-850M` streaming + follow-up Q&A.
+
 ## Known Beta Limitations
 - Tested live end-to-end on **POCO X4 Pro 5G** (Snapdragon 695, 8 GB RAM, Android 13). Please report issues with other devices!
 - APK is currently debug-signed (`versionName 1.0.0-beta1`, `arm64-v8a`).
@@ -23,4 +30,4 @@ First public open-source beta of **VisionMate** — a free, privacy-first, offli
 - **Safety:** Assistive aid only — do not rely on VisionMate alone for walking safety, traffic, or medication dosages.
 
 ---
-**APK SHA-256 (`VisionMate-v1.0.0-beta1-arm64-v8a.apk`):** `7f8db0a181735987279cc5376898fa492726fdcd73ca01cafc547061ba0d708e`
+**APK SHA-256 (`VisionMate-v1.0.0-beta1-arm64-v8a.apk`):** `9f7c02e965ad5d947289d30c8ca1fe10a09e78c859df08db2e73914a0b09bf75`

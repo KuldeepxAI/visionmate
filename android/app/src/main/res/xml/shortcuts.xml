@@ -3,7 +3,7 @@
     <shortcut
         android:shortcutId="talk_to_visi"
         android:enabled="true"
-        android:icon="@drawable/visionmate_icon_fg"
+        android:icon="@mipmap/ic_launcher_round"
         android:shortcutShortLabel="@string/shortcut_talk_to_visi"
         android:shortcutLongLabel="@string/shortcut_talk_to_visi_long">
         <intent

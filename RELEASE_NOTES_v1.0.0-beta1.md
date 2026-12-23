@@ -21,6 +21,7 @@ First public open-source beta of **VisionMate** — a free, privacy-first, offli
 - **Screenshots & GIF Walkthrough:** See the [README](https://github.com/KuldeepxAI/visionmate#live-demo--screenshots)
 
 ## Beta Patch Included
+- Updated app launcher icon, Quick Settings tile, monochrome themed icon, and repo hero banner to the clean **Dual-Arc Eye** vector identity.
 - Fixed **"Pick photo from device"** failing with `"Could not open selected image."` (`BitmapFactory.decodeStream` returns `null` when `inJustDecodeBounds = true`). Verified live on POCO X4 Pro 5G with `VisionPsy2-850M` streaming + follow-up Q&A.
 
 ## Known Beta Limitations
@@ -30,4 +31,4 @@ First public open-source beta of **VisionMate** — a free, privacy-first, offli
 - **Safety:** Assistive aid only — do not rely on VisionMate alone for walking safety, traffic, or medication dosages.
 
 ---
-**APK SHA-256 (`VisionMate-v1.0.0-beta1-arm64-v8a.apk`):** `9f7c02e965ad5d947289d30c8ca1fe10a09e78c859df08db2e73914a0b09bf75`
+**APK SHA-256 (`VisionMate-v1.0.0-beta1-arm64-v8a.apk`):** `c567edbb401270af6b939852b9bafb533cc4f3b74d26bbe329b498e9fffe5067`

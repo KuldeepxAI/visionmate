@@ -1,0 +1,63 @@
+# Local Android SDK / Gradle / JDK toolchain
+.android_env/
+
+# Android / Gradle build artifacts
+android/.gradle/
+android/local.properties
+android/app/build/
+android/app/.cxx/
+android/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Native C++ temporary build folders
+build/
+.cxx/
+
+# Signing keys & secrets (NEVER commit!)
+*.jks
+*.keystore
+*.pepk
+google-services.json
+.env
+.env.*
+*.local
+
+# Large AI model weights & temporary archives
+*.gguf
+*.bin
+*.onnx
+*.safetensors
+*.zip
+
+# Unused llama.cpp test vocabs, docs, media & web UI (not needed for Android build)
+android/app/src/main/cpp/llama.cpp/models/
+android/app/src/main/cpp/llama.cpp/docs/
+android/app/src/main/cpp/llama.cpp/media/
+android/app/src/main/cpp/llama.cpp/tools/ui/
+android/app/src/main/cpp/llama.cpp/tests/
+android/app/src/main/cpp/llama.cpp/examples/
+android/app/src/main/cpp/llama.cpp/pocs/
+android/app/src/main/cpp/llama.cpp/benches/
+
+# Legacy web prototype dependencies & build outputs
+node_modules/
+dist/
+dist-ssr/
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDE & OS clutter
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.iml

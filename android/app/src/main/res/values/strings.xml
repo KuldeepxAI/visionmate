@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">VisionMate</string>
+    <string name="mode_read_text">Read Text</string>
+    <string name="mode_describe_scene">Describe Scene</string>
+    <string name="action_torch_on">Turn flashlight on</string>
+    <string name="action_torch_off">Turn flashlight off</string>
+    <string name="action_settings">Settings and scene pack</string>
+    <string name="action_pick_photo">Pick photo from device</string>
+    <string name="action_stop_speech">Stop speaking</string>
+    <string name="action_listen">Listen</string>
+    <string name="action_repeat">Repeat</string>
+    <string name="action_retake">Retake</string>
+    <string name="action_copy">Copy text</string>
+    <string name="action_back">Navigate back</string>
+    <string name="camera_permission_title">Camera Access Needed</string>
+    <string name="camera_permission_body">VisionMate uses your camera entirely on-device to read printed text and describe your surroundings. No photos are uploaded or saved.</string>
+    <string name="camera_permission_grant">Allow Camera</string>
+    <string name="safety_title">Assistive Vision Notice</string>
+    <string name="safety_message_en">VisionMate describes single photos as an assistive aid. Do not rely on it alone for walking safety, traffic, or medical dosages.</string>
+    <string name="safety_message_hi">विज़नमेट एक सहायक उपकरण है जो एक फोटो का विवरण देता है। चलने की सुरक्षा, ट्रैफ़िक या दवा की खुराक के लिए केवल इस पर निर्भर न रहें।</string>
+    <string name="safety_acknowledge">I Understand</string>
+    <string name="volume_keys_hint">Volume Up (short press): Capture on camera • Volume Down adjusts speech volume</string>
+    <string name="shortcut_talk_to_visi">Talk to Visi</string>
+    <string name="shortcut_talk_to_visi_long">Open Visi Live voice assistant</string>
+</resources>

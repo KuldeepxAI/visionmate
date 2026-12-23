@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="talk_to_visi"
+        android:enabled="true"
+        android:icon="@drawable/visionmate_icon_fg"
+        android:shortcutShortLabel="@string/shortcut_talk_to_visi"
+        android:shortcutLongLabel="@string/shortcut_talk_to_visi_long">
+        <intent
+            android:action="com.visionmate.action.START_VISI_LIVE"
+            android:targetPackage="com.visionmate"
+            android:targetClass="com.visionmate.MainActivity" />
+    </shortcut>
+</shortcuts>

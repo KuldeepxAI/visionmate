@@ -1,0 +1,22 @@
+{
+  "models": [
+    {
+      "id": "minicpm_v_4_6_q4_k_m",
+      "name": "MiniCPM-V 4.6 (Q4_K_M)",
+      "tier": "A",
+      "base_url": "https://huggingface.co/openbmb/MiniCPM-V-2_6-gguf/resolve/main/ggml-model-Q4_K_M.gguf",
+      "proj_url": "https://huggingface.co/openbmb/MiniCPM-V-2_6-gguf/resolve/main/mmproj-model-f16.gguf",
+      "base_size_bytes": 4800000000,
+      "proj_size_bytes": 800000000
+    },
+    {
+      "id": "minicpm_v_2_6_q4_0",
+      "name": "MiniCPM-V 2.6 (Q4_0)",
+      "tier": "C",
+      "base_url": "https://huggingface.co/openbmb/MiniCPM-V-2_6-gguf/resolve/main/ggml-model-Q4_0.gguf",
+      "proj_url": "https://huggingface.co/openbmb/MiniCPM-V-2_6-gguf/resolve/main/mmproj-model-f16.gguf",
+      "base_size_bytes": 1000000000,
+      "proj_size_bytes": 800000000
+    }
+  ]
+}

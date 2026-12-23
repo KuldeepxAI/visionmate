@@ -1,0 +1,65 @@
+name: Device Compatibility Report
+description: Share how VisionMate runs on your Android phone (helps build the verified device list!)
+title: "[Device] <Phone Model> (<RAM> GB RAM, Android <Version>)"
+labels: ["device-report", "beta"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing **VisionMate**! Even short reports help blind and low-vision users know which phones work best.
+  - type: input
+    id: device_model
+    attributes:
+      label: Phone model & chip
+      placeholder: "e.g. Samsung Galaxy A34 (Dimensity 1080) or Redmi Note 12"
+    validations:
+      required: true
+  - type: input
+    id: ram_android
+    attributes:
+      label: RAM & Android version
+      placeholder: "e.g. 6 GB RAM, Android 14"
+    validations:
+      required: true
+  - type: input
+    id: compat_status
+    attributes:
+      label: Compatibility box in Settings
+      placeholder: "e.g. Compatible (7.3 GB RAM • 6.4 GB free • 64-bit ARM)"
+  - type: dropdown
+    id: read_text
+    attributes:
+      label: Read Text (Offline OCR)
+      options:
+        - Works fast (~1-2 s)
+        - Works but slow (>3 s)
+        - Did not work / error
+        - Did not test
+    validations:
+      required: true
+  - type: dropdown
+    id: ai_scene
+    attributes:
+      label: Offline AI Brain (VisionPsy2-850M)
+      options:
+        - Works smoothly
+        - Works but slow
+        - Blocked by RAM/storage check
+        - Crashed / out of memory
+        - Did not download yet
+    validations:
+      required: true
+  - type: dropdown
+    id: talkback
+    attributes:
+      label: TalkBack / Voice experience
+      options:
+        - Smooth & clear
+        - Minor issue (describe below)
+        - Major issue (describe below)
+        - Did not test with TalkBack
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes, timings, or screenshots
+      placeholder: "Approximate speed for first description & follow-up, Hindi/English speech quality, any bugs..."

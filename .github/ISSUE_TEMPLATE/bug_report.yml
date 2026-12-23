@@ -1,0 +1,39 @@
+name: Bug Report
+description: Report a crash, voice issue, OCR/AI error, or accessibility problem
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: app_version
+    attributes:
+      label: VisionMate version
+      placeholder: "e.g. v1.0.0-beta1"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone model, RAM & Android version
+      placeholder: "e.g. Pixel 7, 8 GB RAM, Android 15"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened & how to reproduce
+      placeholder: "1. Opened VisionMate...\n2. Said or tapped...\n3. Expected X, got Y"
+    validations:
+      required: true
+  - type: dropdown
+    id: talkback_on
+    attributes:
+      label: Was TalkBack enabled?
+      options:
+        - "No"
+        - "Yes"
+        - "Sometimes"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots / screen recording / logcat (optional)
+      placeholder: "Paste logs or drag-and-drop media here (please avoid sharing private photos)"

@@ -1,17 +1,34 @@
-# VisionMate (v1.0.0-beta1)
+<div align="center">
+
+<img src="docs/media/visionmate-banner.png" alt="VisionMate — Offline AI Visual Assistant for Android" width="100%" />
+
+<br />
+
+[![Release](https://img.shields.io/github/v/release/KuldeepxAI/visionmate?include_prereleases&label=beta&color=29B6F6&style=flat-square)](https://github.com/KuldeepxAI/visionmate/releases)
+[![License](https://img.shields.io/badge/License-Apache_2.0-F5A623?style=flat-square)](LICENSE)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://github.com/KuldeepxAI/visionmate/releases)
+[![ABI](https://img.shields.io/badge/ABI-arm64--v8a-1E293B?style=flat-square)](#phone-compatibility--crash-protection)
+[![On-Device AI](https://img.shields.io/badge/AI-100%25_Offline-0EA5E9?style=flat-square)](#how-it-works-architecture)
+[![Languages](https://img.shields.io/badge/Languages-English_%7C_%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80-F5A623?style=flat-square)](#talk-to-visi-hands-free)
 
 **A free, open-source, privacy-first offline AI visual assistant for blind and low-vision Android users — in English and Hindi.**
 
+[Download Beta APK](https://github.com/KuldeepxAI/visionmate/releases/tag/v1.0.0-beta1) · [Quick Start](#quick-start-for-users-no-coding-needed) · [Voice Commands](#talk-to-visi-hands-free) · [Architecture](#how-it-works-architecture) · [Report Your Device](https://github.com/KuldeepxAI/visionmate/issues/new?template=device_report.yml)
+
+</div>
+
+---
+
 VisionMate lets you simply **open the app and speak** (*"What's in front of me?"*, *"Mere saamne kya hai?"*, *"Read this"*, *"Ispe kya likha hai?"*). It reads printed text instantly offline, describes your surroundings in natural spoken sentences using an on-device AI model (`VisionPsy2-850M`), and answers follow-up questions on the same photo in ~2.5 seconds — with **no account, no subscription, no ads, and zero photos uploaded to any cloud server**.
 
-> **Beta Notice (`v1.0.0-beta1`):** Currently tested end-to-end on a **POCO X4 Pro 5G** (Snapdragon 695, 8 GB RAM, Android 13). Feedback from other Android devices (especially 4–6 GB RAM and Android 14/15 phones) is warmly welcome in [Issues](https://github.com/Kuldeepxai/visionmate/issues)!
+> **Beta Notice (`v1.0.0-beta1`):** Currently tested end-to-end on a **POCO X4 Pro 5G** (Snapdragon 695, 8 GB RAM, Android 13). Feedback from other Android devices (especially 4–6 GB RAM and Android 14/15 phones) is warmly welcome — use the [Device Compatibility Report](https://github.com/KuldeepxAI/visionmate/issues/new?template=device_report.yml) form!
 
 ---
 
 ## Quick Start for Users (No Coding Needed!)
 
 ### Step 1: Download & Install the App
-1. Open the [**Releases**](https://github.com/Kuldeepxai/visionmate/releases) page on your Android phone.
+1. Open the [**Releases**](https://github.com/KuldeepxAI/visionmate/releases) page on your Android phone.
 2. Download the latest `VisionMate-v1.0.0-beta1-arm64-v8a.apk` file (about **84 MB**).
 3. Tap the downloaded file to install.
    - *Android may ask you to allow **"Install unknown apps"** for your browser or Files app — tap **Allow** once.*
@@ -59,6 +76,36 @@ When you open VisionMate, it gently chimes and automatically says/shows **"Liste
 - **Quick Settings Tile (`Ask Visi`):** Pull down your notification shade → tap **Edit** → add **Ask Visi** to jump straight into listening from any screen.
 - **App Shortcut (`Talk to Visi`):** Long-press the VisionMate icon on your home screen.
 - **TalkBack Friendly:** When TalkBack is enabled, VisionMate respects TalkBack as the single audio owner (never speaks over TalkBack navigation).
+
+---
+
+## How It Works (Architecture)
+
+Everything runs locally on your phone with zero backend servers:
+
+```mermaid
+flowchart LR
+    U["Voice / Orb / Volume Up"] --> R["VoiceIntentRouter (EN / HI / Hinglish)"]
+    R -->|Fresh Photo| C["CameraX Capture + Quality Gate"]
+    R -->|Follow-Up Q&A| K["KV-Cached Image Context (~2.5s)"]
+    C -->|Read Text| O["ML Kit Offline OCR (Latin / Devanagari)"]
+    C -->|Describe Scene| L["llama.cpp + libmtmd (VisionPsy2-850M)"]
+    L --> K
+    L -->|Hindi mode| T["ML Kit Offline EN → HI"]
+    O --> S["Streaming TTS / TalkBack"]
+    L -->|Sentence-by-Sentence| S
+    K -->|Sentence-by-Sentence| S
+    T --> S
+```
+
+### Observed Performance (POCO X4 Pro 5G · Snapdragon 695 · 8 GB RAM · Android 13)
+
+| Action | Latency | Peak RAM | Network Needed |
+|---|---|---|---|
+| **Read Text (Offline OCR)** | `~0.8–1.0 s` | Minimal | None (works out of the box) |
+| **Describe Scene (warm AI)** | `~10.5 s` to first spoken sentence | `~1.4 GB` | None (after one-time pack) |
+| **Follow-up Question (same photo)** | **`~2.5 s`** (reuses KV cache) | `~1.4 GB` | None |
+| **Interrupt / Cancel (`Volume Up`)** | `~2 ms` native abort | — | None |
 
 ---
 
@@ -118,6 +165,10 @@ Output APK: `android/app/build/outputs/apk/debug/app-debug.apk`
 - `android/app/src/main/java/com/visionmate/ui/` — High-contrast, WCAG AAA, TalkBack-first Jetpack Compose UI (`CaptureScreen`, `ResultScreen`, `SetupScreen`, `FirstRunSafetyDialog`).
 
 ---
+
+## Contributing & Community
+
+Contributions, TalkBack accessibility feedback, Hindi/Hinglish voice phrase suggestions, and device compatibility reports are warmly welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
 
 ## Roadmap
 - [x] Instant offline Read Text (English & Hindi)

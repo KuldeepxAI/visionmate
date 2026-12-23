@@ -21,3 +21,6 @@ First public open-source beta of **VisionMate** — a free, privacy-first, offli
 - APK is currently debug-signed (`versionName 1.0.0-beta1`, `arm64-v8a`).
 - True always-listening `"Hey Visi"` wake word (`sherpa-onnx` KWS) and offline Hinglish Whisper pack are planned next.
 - **Safety:** Assistive aid only — do not rely on VisionMate alone for walking safety, traffic, or medication dosages.
+
+---
+**APK SHA-256 (`VisionMate-v1.0.0-beta1-arm64-v8a.apk`):** `7f8db0a181735987279cc5376898fa492726fdcd73ca01cafc547061ba0d708e`

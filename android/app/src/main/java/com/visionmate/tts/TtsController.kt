@@ -37,6 +37,7 @@ class TtsController(
     private val bgScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var tts: TextToSpeech? = TextToSpeech(appContext, this)
+    @Volatile private var offlineVoices = emptyList<android.speech.tts.Voice>()
     private var isInitialized = false
     private var pendingSpeech: Pair<String, AppLanguage>? = null
     private val utteranceCounter = AtomicInteger(0)
@@ -83,6 +84,7 @@ class TtsController(
                 }
 
                 override fun onDone(utteranceId: String?) {
+                    if (finishProgress(utteranceId)) return
                     if (isCurrentUtterance(utteranceId) && utteranceId?.endsWith("_last") == true) {
                         _isSpeaking.value = false
                         abandonAudioFocus()
@@ -92,6 +94,7 @@ class TtsController(
 
                 @Deprecated("Deprecated in Java")
                 override fun onError(utteranceId: String?) {
+                    if (finishProgress(utteranceId)) return
                     if (isCurrentUtterance(utteranceId)) {
                         _isSpeaking.value = false
                         abandonAudioFocus()
@@ -99,6 +102,7 @@ class TtsController(
                 }
 
                 override fun onError(utteranceId: String?, errorCode: Int) {
+                    if (finishProgress(utteranceId)) return
                     if (isCurrentUtterance(utteranceId)) {
                         _isSpeaking.value = false
                         abandonAudioFocus()
@@ -107,12 +111,14 @@ class TtsController(
             },
         )
 
-        // Move voice probing off the main thread to avoid the ~1.1s cold-start Choreographer stall
-        bgScope.launch { probeOfflineVoices(engine) }
-
-        pendingSpeech?.let { (text, language) ->
-            pendingSpeech = null
-            speakResult(text, language)
+        bgScope.launch {
+            probeOfflineVoices(engine)
+            kotlinx.coroutines.withContext(Dispatchers.Main) {
+                pendingSpeech?.let { (text, language) ->
+                    pendingSpeech = null
+                    if (!isTalkBackActive()) speakResult(text, language)
+                }
+            }
         }
     }
 
@@ -129,19 +135,20 @@ class TtsController(
      * Speaks a single streamed sentence immediately as it arrives from native llama.cpp.
      * Uses QUEUE_FLUSH on the first sentence and QUEUE_ADD for seamless follow-up sentences.
      */
+    @Synchronized
     fun speakStreamingSentence(sentence: String, language: AppLanguage, isFirst: Boolean) {
         val cleaned = SpeechTextFormatter.cleanForSpeech(sentence)
-        if (cleaned.isEmpty() || !isInitialized) return
+        if (isTalkBackActive() || cleaned.isEmpty() || !isInitialized) return
         val engine = tts ?: return
         if (isFirst) {
             stopInternal(abandonFocus = false)
+            if (!applyLocale(engine, language)) return
             requestAudioFocus()
-            applyLocale(engine, language)
             activeStreamBatchId = utteranceCounter.incrementAndGet()
             activeBatchId = activeStreamBatchId
         } else if (activeStreamBatchId < 0) {
+            if (!applyLocale(engine, language)) return
             requestAudioFocus()
-            applyLocale(engine, language)
             activeStreamBatchId = utteranceCounter.incrementAndGet()
             activeBatchId = activeStreamBatchId
         }
@@ -160,7 +167,7 @@ class TtsController(
         val engine = tts ?: return
         if (!isInitialized || activeStreamBatchId < 0) return
         val utteranceId = "vm_stream_${activeStreamBatchId}_last"
-        engine.playSilentUtterance(120L, TextToSpeech.QUEUE_ADD, utteranceId)
+        if (engine.playSilentUtterance(120L, TextToSpeech.QUEUE_ADD, utteranceId) == TextToSpeech.ERROR) stop()
         activeStreamBatchId = -1
     }
 
@@ -169,19 +176,30 @@ class TtsController(
      * Single audio owner rule: callers only invoke this for captured results / explicit Listen,
      * letting TalkBack handle regular UI navigation labels.
      */
+    @Synchronized
     fun speakResult(text: String, language: AppLanguage) {
+        if (isTalkBackActive()) {
+            @Suppress("DEPRECATION")
+            val event = android.view.accessibility.AccessibilityEvent.obtain(
+                android.view.accessibility.AccessibilityEvent.TYPE_ANNOUNCEMENT,
+            )
+            event.packageName = appContext.packageName
+            event.text.add(text)
+            if (accessibilityManager?.isEnabled == true) accessibilityManager.sendAccessibilityEvent(event)
+            return
+        }
         val sentences = SpeechTextFormatter.splitSentences(text)
         if (sentences.isEmpty()) return
 
-        if (!isInitialized) {
+        if (!isInitialized || !_voiceAvailability.value.ttsReady) {
             pendingSpeech = text to language
             return
         }
 
         val engine = tts ?: return
         stopInternal(abandonFocus = false)
+        if (!applyLocale(engine, language)) return
         requestAudioFocus()
-        applyLocale(engine, language)
 
         val batchId = utteranceCounter.incrementAndGet()
         activeBatchId = batchId
@@ -208,6 +226,36 @@ class TtsController(
             utteranceId.startsWith("vm_stream_${activeBatchId}_")
     }
 
+    // A progress cue never ends a turn or opens the microphone.
+    private var progressId: String? = null
+
+    @Synchronized
+    fun speakProgress(text: String, language: AppLanguage): Boolean {
+        val engine = tts ?: return false
+        if (!isInitialized || isTalkBackActive() || _isSpeaking.value || progressId != null ||
+            !_voiceAvailability.value.ttsReady || !applyLocale(engine, language)) return false
+        val id = "progress_" + utteranceCounter.incrementAndGet()
+        progressId = id
+        requestAudioFocus()
+        if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.ERROR) return true
+        finishProgress(id)
+        return false
+    }
+
+    @Synchronized
+    private fun finishProgress(id: String?): Boolean {
+        if (id == null || id != progressId) return false
+        progressId = null
+        abandonAudioFocus()
+        return true
+    }
+
+    @Synchronized
+    fun stopProgress() {
+        if (progressId != null) stopInternal(abandonFocus = true)
+    }
+
+    @Synchronized
     fun stop() {
         pendingSpeech = null
         stopInternal(abandonFocus = true)
@@ -222,6 +270,8 @@ class TtsController(
     }
 
     private fun stopInternal(abandonFocus: Boolean) {
+        progressId = null
+        activeBatchId = -1
         activeStreamBatchId = -1
         runCatching { tts?.stop() }
         _isSpeaking.value = false
@@ -230,31 +280,20 @@ class TtsController(
         }
     }
 
-    private fun applyLocale(engine: TextToSpeech, language: AppLanguage) {
+    private fun applyLocale(engine: TextToSpeech, language: AppLanguage): Boolean {
         val preferred = Locale.forLanguageTag(language.localeTag)
-        val result = engine.setLanguage(preferred)
-        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-            val fallback = when (language) {
-                AppLanguage.ENGLISH -> Locale.US
-                AppLanguage.HINDI -> Locale.forLanguageTag("hi")
-            }
-            engine.setLanguage(fallback)
-        }
+        val local = offlineVoices.firstOrNull { it.locale == preferred }
+            ?: offlineVoices.firstOrNull { it.locale.language == preferred.language }
+            ?: return false
+        return engine.setVoice(local) == TextToSpeech.SUCCESS && engine.voice?.name == local.name
     }
 
     private fun probeOfflineVoices(engine: TextToSpeech) {
-        val enLocale = Locale.forLanguageTag("en-IN")
-        val hiLocale = Locale.forLanguageTag("hi-IN")
         val voices = runCatching { engine.voices }.getOrNull().orEmpty()
-
-        val enReady = voices.any { v ->
-            !v.isNetworkConnectionRequired && v.locale.language.equals("en", ignoreCase = true)
-        } || engine.isLanguageAvailable(enLocale) >= TextToSpeech.LANG_AVAILABLE
-
-        val hiReady = voices.any { v ->
-            !v.isNetworkConnectionRequired && v.locale.language.equals("hi", ignoreCase = true)
-        } || engine.isLanguageAvailable(hiLocale) >= TextToSpeech.LANG_AVAILABLE
-
+            .filterNot { it.isNetworkConnectionRequired || TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED in it.features.orEmpty() }
+        offlineVoices = voices
+        val enReady = voices.any { it.locale.language == "en" }
+        val hiReady = voices.any { it.locale.language == "hi" }
         _voiceAvailability.value = VoiceAvailability(
             ttsReady = true,
             englishAvailable = enReady,

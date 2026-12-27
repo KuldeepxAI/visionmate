@@ -22,6 +22,7 @@ data class StoredPreferences(
     val autoSpeakResults: Boolean = true,
     val sonarFeedbackEnabled: Boolean = true,
     val volumeShutterEnabled: Boolean = true,
+    val autoFollowUp: Boolean = true,
     val autoListenOnLaunch: Boolean = true,
     val lastCaptureMode: CaptureMode = CaptureMode.READ_TEXT,
 )
@@ -36,6 +37,7 @@ class PreferencesStore(
             autoSpeakResults = prefs[KEY_AUTO_SPEAK] ?: true,
             sonarFeedbackEnabled = prefs[KEY_SONAR_ENABLED] ?: true,
             volumeShutterEnabled = prefs[KEY_VOLUME_SHUTTER] ?: true,
+            autoFollowUp = prefs[KEY_FOLLOW_UP] ?: prefs[KEY_AUTO_LISTEN] ?: true,
             autoListenOnLaunch = prefs[KEY_AUTO_LISTEN] ?: true,
             lastCaptureMode = runCatching {
                 CaptureMode.valueOf(prefs[KEY_LAST_MODE] ?: CaptureMode.READ_TEXT.name)
@@ -63,6 +65,10 @@ class PreferencesStore(
         context.visionMateDataStore.edit { it[KEY_VOLUME_SHUTTER] = enabled }
     }
 
+    suspend fun setAutoFollowUp(enabled: Boolean) {
+        context.visionMateDataStore.edit { it[KEY_FOLLOW_UP] = enabled }
+    }
+
     suspend fun setAutoListenOnLaunch(enabled: Boolean) {
         context.visionMateDataStore.edit { it[KEY_AUTO_LISTEN] = enabled }
     }
@@ -77,6 +83,7 @@ class PreferencesStore(
         private val KEY_AUTO_SPEAK = booleanPreferencesKey("auto_speak_results")
         private val KEY_SONAR_ENABLED = booleanPreferencesKey("sonar_feedback_enabled")
         private val KEY_VOLUME_SHUTTER = booleanPreferencesKey("volume_shutter_enabled")
+        private val KEY_FOLLOW_UP = booleanPreferencesKey("auto_follow_up")
         private val KEY_AUTO_LISTEN = booleanPreferencesKey("auto_listen_on_launch")
         private val KEY_LAST_MODE = stringPreferencesKey("last_capture_mode")
     }

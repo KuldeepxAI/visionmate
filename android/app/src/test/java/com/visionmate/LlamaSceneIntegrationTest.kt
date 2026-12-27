@@ -117,12 +117,12 @@ class LlamaSceneIntegrationTest {
         val bmp = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
 
         val idA = manager.nextRequestId() // 1
-        assertEquals(1L, idA)
+        assertTrue(idA > 0)
         val jobA = async { manager.describeScene(idA, bmp, AppLanguage.ENGLISH, sampleMetrics) }
         startedA.await()
 
         val cancelledUpTo = manager.cancelActiveRequests() // 2
-        assertEquals(2L, cancelledUpTo)
+        assertTrue(cancelledUpTo > idA)
         assertFalse(manager.isRequestCurrent(idA))
         gateA.complete(Unit)
 
@@ -135,11 +135,13 @@ class LlamaSceneIntegrationTest {
         assertTrue(aFailedWithCancel)
 
         val idC = manager.nextRequestId() // 3
-        assertEquals(3L, idC)
+        assertTrue(idC > cancelledUpTo)
         assertTrue(manager.isRequestCurrent(idC))
         val resultC = manager.describeScene(idC, bmp, AppLanguage.ENGLISH, sampleMetrics)
-        assertEquals("Scene for request 3", resultC.description)
-        assertTrue(cancelCalls.containsAll(listOf(0L, 2L)))
+        assertEquals("Scene for request $idC", resultC.description)
+        assertTrue(cancelCalls.containsAll(listOf(idA - 1, cancelledUpTo)))
+        val recreated = VisionModelManager(fakeEngine) { cancelCalls.add(it) }
+        assertTrue(recreated.nextRequestId() > idC)
         bmp.recycle()
     }
 

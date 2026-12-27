@@ -13,8 +13,8 @@ android {
     applicationId = "com.visionmate"
     minSdk = 26
     targetSdk = 35
-    versionCode = 3
-    versionName = "1.0.0-beta1"
+    versionCode = 7
+    versionName = "1.0.0-beta5"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

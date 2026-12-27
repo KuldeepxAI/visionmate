@@ -13,15 +13,19 @@
 
 **A free, open-source, privacy-first offline AI visual assistant for blind and low-vision Android users — in English and Hindi.**
 
-[Download Beta APK](https://github.com/KuldeepxAI/visionmate/releases/tag/v1.0.0-beta1) · [Quick Start](#quick-start-for-users-no-coding-needed) · [Voice Commands](#talk-to-visi-hands-free) · [Architecture](#how-it-works-architecture) · [Report Your Device](https://github.com/KuldeepxAI/visionmate/issues/new?template=device_report.yml)
+[Published APKs](https://github.com/KuldeepxAI/visionmate/releases) · [Quick Start](#quick-start-for-users-no-coding-needed) · [Voice Commands](#talk-to-visi-hands-free) · [Architecture](#how-it-works-architecture) · [Report Your Device](https://github.com/KuldeepxAI/visionmate/issues/new?template=device_report.yml)
 
 </div>
 
 ---
 
-VisionMate lets you simply **open the app and speak** (*"What's in front of me?"*, *"Mere saamne kya hai?"*, *"Read this"*, *"Ispe kya likha hai?"*). It reads printed text instantly offline, describes your surroundings in natural spoken sentences using an on-device AI model (`VisionPsy2-850M`), and answers follow-up questions on the same photo in ~2.5 seconds — with **no account, no subscription, no ads, and zero photos uploaded to any cloud server**.
+VisionMate reads printed text and answers questions about a photo on your Android phone. You can ask by voice or type. The optional VisionPsy2-850M pack supports scene descriptions and follow-up questions. No account or subscription is needed.
 
-> **Beta Notice (`v1.0.0-beta1`):** Currently tested end-to-end on a **POCO X4 Pro 5G** (Snapdragon 695, 8 GB RAM, Android 13). Feedback from other Android devices (especially 4–6 GB RAM and Android 14/15 phones) is warmly welcome — use the [Device Compatibility Report](https://github.com/KuldeepxAI/visionmate/issues/new?template=device_report.yml) form!
+> **Beta 5 is available as source code.** [Build it from source](#build-from-source-for-developers) · [What's changed](RELEASE_NOTES_v1.0.0-beta5.md) · [POCO tests and limitations](docs/BETA5_POCO.md). This update doesn't include a signed APK. Earlier downloads may lack the commands below.
+>
+> Visi works from still photos. Say “look again” when something moves. Verify important details independently, particularly for travel, traffic and medicine.
+
+> **Device coverage** — Automated tests run on a **POCO X4 Pro 5G** (Snapdragon 695, 8 GB RAM, Android 13). Feedback from other Android devices (especially 4–6 GB RAM and Android 14/15 phones) is warmly welcome — use the [Device Compatibility Report](https://github.com/KuldeepxAI/visionmate/issues/new?template=device_report.yml) form!
 
 ---
 
@@ -66,10 +70,10 @@ All captures below are recorded **directly on a real POCO X4 Pro 5G** (Snapdrago
 
 ### Step 1: Download & Install the App
 1. Open the [**Releases**](https://github.com/KuldeepxAI/visionmate/releases) page on your Android phone.
-2. Download the latest `VisionMate-v1.0.0-beta1-arm64-v8a.apk` file (about **84 MB**).
+2. Choose the arm64 APK for the release you want. Check its SHA-256 against the release notes if supplied.
 3. Tap the downloaded file to install.
    - *Android may ask you to allow **"Install unknown apps"** for your browser or Files app — tap **Allow** once.*
-   - *(Note: If Play Protect asks, tap **More details → Install anyway** — this beta APK is self-signed directly from this open-source repo.)*
+   - Stop if Android reports an unexpected security or signing warning.
 
 ### Step 2: First-Time Setup (Takes ~30 Seconds)
 1. Open **VisionMate**.
@@ -79,7 +83,7 @@ All captures below are recorded **directly on a real POCO X4 Pro 5G** (Snapdrago
 
 ### Step 3: Enable Natural AI Scene Descriptions (One-Time Wi-Fi Download)
 1. Tap the **Settings** gear icon in the top-right corner.
-2. Look at the **Phone Compatibility** box — VisionMate automatically checks your phone's RAM, CPU (64-bit ARM), and free storage before allowing the download so it won't crash smaller phones!
+2. Look at the **Phone Compatibility** box — VisionMate automatically checks your phone's RAM, CPU (64-bit ARM), and free storage before offering the download. Available memory can change during use.
 3. Tap **Download Offline AI Brain (~578 MB)**.
    - Downloads safely over Wi-Fi with **Pause / Resume** and automatic integrity verification (`SHA-256` + native load test).
    - Once finished, **Describe Scene** and **follow-up questions** work **100% offline forever** (even in Airplane Mode)!
@@ -91,18 +95,23 @@ All captures below are recorded **directly on a real POCO X4 Pro 5G** (Snapdrago
 ## How to Use VisionMate (Hands-Free or Buttons)
 
 ### Talk to Visi (Hands-Free)
-When you open VisionMate, it gently chimes and automatically says/shows **"Listening… ask Visi anything"**:
+Tap the microphone and wait for the ready cue. Automatic listening is optional. Voice input requires an available on-device recognizer and an installed language on Android 12 or newer. Use **Type a question** if voice is unavailable. Offline speech output needs an installed voice. Mixed-language recognition and pronunciation vary by device.
+
+In Beta 5, try “Chai kidhar hai?” on a printed label, then “aur doosra?” if there are two labels. Say “seedha jawab do” to skip spoken progress updates for this conversation. “Give me updates” restores them when automatic speech and progress cues are enabled. The camera stops needing your aim once Visi confirms the photo was captured.
 
 | What you say (English / Hinglish / Hindi) | What Visi does |
 |---|---|
 | *"What's in front of me?"* / *"Mere saamne kya hai?"* | Snaps a fresh photo and speaks a natural description live |
 | *"Read this"* / *"Ispe kya likha hai?"* | Snaps a fresh photo and reads printed text aloud (~1 second) |
-| *"What color is it?"* / *"Any hazards?"* / *"More detail"* | Answers quickly (**~2.5 s**) on the current photo without retaking |
+| *"What color is it?"* / *"Aur batao"* | Ask about the selected item while the photo is available |
+| *"Bottle nahi, laptop"* / *"Second one"* | Correct a supported subject or choose from a spoken list |
+| *"Kya kya dekha tha?"* | Recap up to four topics discussed on this photo |
+| *"Kitne gram hai?"* / *"Daam?"* | Read a printed quantity or price. Show one packet at a time |
 | *"What do you see now?"* / *"Look again"* / *"Ab kya dikh raha hai?"* | Switches back to camera and takes a **brand-new** photo |
 | *"Torch on"* / *"Torch off"* / *"Torch jalao"* | Turns the flashlight on or off |
 | *"Switch to Hindi"* / *"English please"* / *"Hindi mein bolo"* | Switches app & spoken language |
 | *"Stop"* / *"Ruko"* / *"Repeat"* / *"Phir se bolo"* | Stops or repeats speech |
-| *"Go to sleep"* / *"So jao"* | Pauses listening until you tap again |
+| *"Go to sleep"* / *"So jao"* | End the session and clear its visual context |
 
 ### Interrupt & Talk Anytime (Like a Real Conversation)
 - **Short-press `Volume Up`** while Visi is speaking or thinking (on any screen) → stops immediately and opens the mic for your next question.
@@ -135,7 +144,11 @@ flowchart LR
     T --> S
 ```
 
-### Observed Performance (POCO X4 Pro 5G · Snapdragon 695 · 8 GB RAM · Android 13)
+### Beta 5 performance on the POCO X4 Pro 5G
+
+In [automated tests](docs/BETA5_POCO.md), the app showed a progress update about 1.5 seconds after importing a photo. A partly warmed retry returned its first result in 6.27 seconds. Three same-photo follow-ups took 0.55–1.64 seconds. A cold engine took 12.05 seconds to generate its first sentence on the newspaper fixture. These timings exclude microphone recognition and audible playback.
+
+### Earlier Beta 1 measurements (Snapdragon 695 · 8 GB RAM · Android 13)
 
 | Action | Latency | Peak RAM | Network Needed |
 |---|---|---|---|

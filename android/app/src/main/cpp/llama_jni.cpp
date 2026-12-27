@@ -653,7 +653,8 @@ Java_com_visionmate_scene_LlamaCppBridge_nativeLoadEngine(
     jstring weights_path,
     jstring projector_path,
     jint n_ctx,
-    jint n_threads
+    jint n_threads,
+    jint image_tokens
 ) {
     ensure_backends_loaded(nullptr);
     const std::string weights = jstring_to_utf8(env, weights_path);
@@ -700,7 +701,7 @@ Java_com_visionmate_scene_LlamaCppBridge_nativeLoadEngine(
     vparams.n_threads = engine->n_threads;
     vparams.print_timings = false;
     vparams.warmup = false;
-    vparams.image_max_tokens = 144;
+    vparams.image_max_tokens = std::clamp(static_cast<int>(image_tokens), 96, 144);
     vparams.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_AUTO;
 
     engine->mctx = mtmd_init_from_file(projector.c_str(), engine->model, vparams);
@@ -840,6 +841,16 @@ Java_com_visionmate_scene_LlamaCppBridge_nativeAskFollowUpStream(
         return nullptr;
     }
     tokens.resize(static_cast<size_t>(n_tok));
+
+    // A long multilingual suffix may exceed the quick 160-token check above.
+    const int budget = std::clamp(static_cast<int>(max_tokens), 16, 224);
+    if (n_tok + budget + 2 >= n_ctx - engine->cur_pos ||
+        request_id <= g_cancel_up_to_id.load(std::memory_order_acquire)) return nullptr;
+
+    // From the first decode the KV may contain a partial user or assistant turn.
+    // Only publish it again after a complete reply with a decoded EOG.
+    engine->has_active_scene = false;
+    engine->last_kv_had_eog = false;
 
     // Evaluate question tokens in chunks of <= 256 (typically only ~20-35 tokens -> <300 ms)
     int32_t idx = 0;

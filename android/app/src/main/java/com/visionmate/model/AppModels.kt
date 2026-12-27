@@ -40,12 +40,15 @@ sealed interface FrameQualityVerdict {
     data class TooBlurry(override val metrics: FrameMetrics) : FrameQualityVerdict
 }
 
+data class LabelHit(val term: String, val zone: HorizontalZone)
+
 data class OcrResult(
     val text: String,
     val lineCount: Int,
     val scriptsDetected: Set<String>,
     val durationMs: Long,
     val metrics: FrameMetrics,
+    val labels: List<LabelHit> = emptyList(),
 )
 
 enum class HorizontalZone {
@@ -179,6 +182,7 @@ data class VisionMateUiState(
     val hasTorchUnit: Boolean = false,
     val hasCameraPermission: Boolean = false,
     val safetyNoticeAcknowledged: Boolean = false,
+    val autoStart: Boolean = false,
     val autoSpeakResults: Boolean = true,
     val sonarFeedbackEnabled: Boolean = true,
     val volumeShutterEnabled: Boolean = true,

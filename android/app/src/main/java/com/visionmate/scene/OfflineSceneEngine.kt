@@ -14,8 +14,7 @@ import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
 import com.google.mlkit.vision.objects.ObjectDetection
 import com.google.mlkit.vision.objects.defaults.ObjectDetectorOptions
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
@@ -31,14 +30,14 @@ class OfflineSceneEngine(
 
     override val engineName: String = "Offline Scene Analyzer (ML Kit Vision)"
 
-    private val imageLabeler by lazy {
+    private val imageLabeler = lazy {
         val options = ImageLabelerOptions.Builder()
             .setConfidenceThreshold(0.62f)
             .build()
         ImageLabeling.getClient(options)
     }
 
-    private val objectDetector by lazy {
+    private val objectDetector = lazy {
         val options = ObjectDetectorOptions.Builder()
             .setDetectorMode(ObjectDetectorOptions.SINGLE_IMAGE_MODE)
             .enableMultipleObjects()
@@ -55,17 +54,19 @@ class OfflineSceneEngine(
         val startMs = SystemClock.elapsedRealtime()
         val inputImage = InputImage.fromBitmap(bitmap, 0)
 
-        val (labels, objects, ocrResult) = coroutineScope {
-            val labelDeferred = async {
-                runCatching { imageLabeler.process(inputImage).await() }.getOrDefault(emptyList())
-            }
-            val objectDeferred = async {
-                runCatching { objectDetector.process(inputImage).await() }.getOrDefault(emptyList())
-            }
-            val ocrDeferred = async {
-                runCatching { ocrEngine.recognize(bitmap, language, metrics) }.getOrNull()
-            }
-            Triple(labelDeferred.await(), objectDeferred.await(), ocrDeferred.await())
+        // Keep the source alive until all uncancellable native readers finish.
+        val (labels, objects, ocrResult) = withContext(NonCancellable) {
+            val labels = try {
+                imageLabeler.value.process(inputImage).await()
+            } catch (ce: kotlinx.coroutines.CancellationException) {
+                throw ce
+            } catch (_: Exception) { emptyList() }
+            val objects = try {
+                objectDetector.value.process(inputImage).await()
+            } catch (ce: kotlinx.coroutines.CancellationException) {
+                throw ce
+            } catch (_: Exception) { emptyList() }
+            Triple(labels, objects, ocrEngine.recognize(bitmap, language, metrics))
         }
 
         val topLabels = labels
@@ -98,12 +99,11 @@ class OfflineSceneEngine(
             )
         }.sortedByDescending { it.areaFraction }.take(3)
 
-        val visibleSnippets = ocrResult?.text
-            ?.lines()
-            ?.map { it.trim() }
-            ?.filter { it.length >= 2 }
-            ?.take(3)
-            .orEmpty()
+        val visibleSnippets = ocrResult.text
+            .lines()
+            .map { it.trim() }
+            .filter { it.length >= 2 }
+            .take(3)
 
         val lighting = describeLighting(metrics.meanLuminance, language)
         val narrative = buildDescription(
@@ -127,8 +127,8 @@ class OfflineSceneEngine(
     }
 
     override fun close() {
-        runCatching { imageLabeler.close() }
-        runCatching { objectDetector.close() }
+        if (imageLabeler.isInitialized()) imageLabeler.value.close()
+        if (objectDetector.isInitialized()) objectDetector.value.close()
     }
 
     private fun describeLighting(meanLuminance: Double, language: AppLanguage): String =

@@ -62,10 +62,11 @@ object LlamaCppBridge {
         projectorPath: String,
         nCtx: Int = 2048,
         nThreads: Int = detectBigCoreCount(context),
+        imageTokens: Int = 144,
     ): Long {
         if (!ensureInitialized(context)) return 0L
         return runCatching {
-            nativeLoadEngine(weightsPath, projectorPath, nCtx, nThreads)
+            nativeLoadEngine(weightsPath, projectorPath, nCtx, nThreads, imageTokens)
         }.getOrDefault(0L)
     }
 
@@ -191,6 +192,7 @@ object LlamaCppBridge {
         projectorPath: String,
         nCtx: Int,
         nThreads: Int,
+        imageTokens: Int,
     ): Long
 
     @JvmStatic

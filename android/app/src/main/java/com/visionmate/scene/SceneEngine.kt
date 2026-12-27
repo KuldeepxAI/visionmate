@@ -37,6 +37,7 @@ interface SceneEngine {
         language: AppLanguage,
         metrics: FrameMetrics,
         isRequestActive: () -> Boolean = { true },
+        question: String? = null,
         onSentence: (sentence: String, isFirst: Boolean, engineName: String) -> Unit = { _, _, _ -> },
     ): SceneResult {
         val result = describeWithRequestId(requestId, bitmap, language, metrics, isRequestActive)
@@ -67,17 +68,21 @@ class VisionModelManager(
     private val sceneEngine: SceneEngine,
     private val onCancelUpTo: (Long) -> Unit = { LlamaCppBridge.cancelUpToRequest(it) },
 ) {
+    // JNI's cancellation watermark survives Activity / ViewModel recreation.
+    // A new manager must never reuse an ID already cancelled in this process.
+    private companion object { val sequence = AtomicLong(0L) }
+
     private val inferenceMutex = Mutex()
     private val activeRequestId = AtomicLong(0L)
 
-    fun nextRequestId(): Long {
-        val next = activeRequestId.incrementAndGet()
+    @Synchronized fun nextRequestId(): Long {
+        val next = sequence.incrementAndGet().also(activeRequestId::set)
         onCancelUpTo(next - 1)
         return next
     }
 
-    fun cancelActiveRequests(): Long {
-        val cancelledUpTo = activeRequestId.incrementAndGet()
+    @Synchronized fun cancelActiveRequests(): Long {
+        val cancelledUpTo = sequence.incrementAndGet().also(activeRequestId::set)
         onCancelUpTo(cancelledUpTo)
         return cancelledUpTo
     }
@@ -115,6 +120,7 @@ class VisionModelManager(
         bitmap: Bitmap,
         language: AppLanguage,
         metrics: FrameMetrics,
+        question: String? = null,
         onSentence: (sentence: String, isFirst: Boolean, engineName: String) -> Unit,
     ): SceneResult {
         return inferenceMutex.withLock {
@@ -122,6 +128,7 @@ class VisionModelManager(
                 throw CancellationException("Superseded by a newer VisionMate request.")
             }
             val result = sceneEngine.describeStream(
+                question = question,
                 requestId = requestId,
                 bitmap = bitmap,
                 language = language,

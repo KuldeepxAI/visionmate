@@ -75,13 +75,15 @@ fun ResultScreen(
     onStop: () -> Unit,
     onRetake: () -> Unit,
     onOpenPackSetup: () -> Unit,
+    language: AppLanguage = result.language,
     onAskFollowUp: (String) -> Unit = {},
+    onType: () -> Unit = {},
     onAskByVoice: () -> Unit = {},
     voiceState: com.visionmate.voice.VoiceUiState = com.visionmate.voice.VoiceUiState(),
 ) {
     BackHandler { onRetake() }
 
-    val isHindi = result.language == AppLanguage.HINDI
+    val isHindi = language == AppLanguage.HINDI
     val clipboard = LocalClipboardManager.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -91,20 +93,21 @@ fun ResultScreen(
         CaptureMode.DESCRIBE_SCENE -> if (isHindi) "दृश्य विवरण" else "VisionMate View"
     }
 
-    val quickPrompts = if (isHindi) {
-        listOf(
-            "टेक्स्ट पढ़ें" to "Read any text or labels visible in this photo.",
-            "कोई ख़तरा?" to "Are there any obstacles, steps, or hazards visible?",
-            "रंग और विवरण" to "What are the main colors and materials you see?",
-            "विस्तार से" to "Give me more specific details about what is in front of me.",
-        )
-    } else {
-        listOf(
-            "Read text" to "Read any text or labels visible in this photo.",
-            "Any hazards?" to "Are there any obstacles, steps, or hazards visible?",
-            "Colors & look" to "What are the main colors and materials you see?",
-            "More detail" to "Give me more specific details about what is in front of me.",
-        )
+    val quickPrompts = buildList {
+        if (result.mode == CaptureMode.READ_TEXT && !result.isEmptyResult) {
+            add((if (isHindi) "पहली लाइन" else "First line") to "first")
+            add((if (isHindi) "अगली लाइन" else "Next line") to "next")
+            add((if (isHindi) "पिछली लाइन" else "Previous line") to "previous")
+        }
+        add((if (isHindi) "फिर से देखें" else "Look again") to "again")
+        add((if (isHindi) "कीमत पढ़ें" else "Read price") to "price")
+        add((if (isHindi) "वज़न पढ़ें" else "Read weight") to "printed weight")
+        add((if (isHindi) "तारीख पढ़ें" else "Read date") to "date")
+        if (result.mode != CaptureMode.READ_TEXT) add((if (isHindi) "टेक्स्ट पढ़ें" else "Read text") to "read")
+        if (result.canAskFollowUp) {
+            add((if (isHindi) "और बताएँ" else "More detail") to "What other useful details can you see?")
+        }
+        add((if (isHindi) "बातचीत बंद करें" else "End conversation") to "end")
     }
 
     Scaffold(
@@ -314,7 +317,7 @@ fun ResultScreen(
                             Modifier
                         },
                     )
-                    .semantics { liveRegion = LiveRegionMode.Polite },
+                    .semantics { if (!result.isStreaming) liveRegion = LiveRegionMode.Polite },
                 shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = BorderStroke(
@@ -371,7 +374,7 @@ fun ResultScreen(
                                     .fillMaxWidth()
                                     .padding(16.dp)
                                     .semantics {
-                                        if (!msg.isUser) liveRegion = LiveRegionMode.Polite
+                                        if (!msg.isUser && !result.isAnsweringFollowUp) liveRegion = LiveRegionMode.Polite
                                     },
                             )
                         }
@@ -380,7 +383,7 @@ fun ResultScreen(
             }
 
             // Conversational follow-up bar (Ask by Voice + 1-tap quick chips)
-            if (result.canAskFollowUp && !result.isStreaming) {
+            if (!result.isStreaming) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -388,7 +391,7 @@ fun ResultScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        text = if (isHindi) "इस फ़ोटो के बारे में और पूछें" else "Ask about this photo",
+                        text = if (isHindi) "Visi से बात करें" else "Talk to Visi",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.semantics { heading() },
@@ -429,6 +432,12 @@ fun ResultScreen(
                             style = MaterialTheme.typography.titleMedium,
                             maxLines = 1,
                         )
+                    }
+                    androidx.compose.material3.TextButton(onClick = onType) {
+                        Text(if (isHindi) "सवाल लिखें" else "Type a question")
+                    }
+                    if (voiceState.statusHint.isNotBlank()) {
+                        Text(voiceState.statusHint, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     }
                     Row(
                         modifier = Modifier

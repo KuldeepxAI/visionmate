@@ -14,6 +14,7 @@ import com.visionmate.model.OcrResult
 import kotlin.math.abs
 import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
@@ -27,11 +28,11 @@ class MlKitOcrEngine : OcrEngine {
 
     override val engineName: String = "ML Kit Offline OCR (Latin / Devanagari)"
 
-    private val latinRecognizer by lazy {
+    private val latinRecognizer = lazy {
         TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
     }
 
-    private val devanagariRecognizer by lazy {
+    private val devanagariRecognizer = lazy {
         TextRecognition.getClient(DevanagariTextRecognizerOptions.Builder().build())
     }
 
@@ -44,12 +45,13 @@ class MlKitOcrEngine : OcrEngine {
         val inputImage = InputImage.fromBitmap(bitmap, 0)
 
         val recognizer = when (language) {
-            AppLanguage.ENGLISH -> latinRecognizer
-            AppLanguage.HINDI -> devanagariRecognizer
+            AppLanguage.ENGLISH -> latinRecognizer.value
+            AppLanguage.HINDI -> devanagariRecognizer.value
         }
 
         val visionText = try {
-            recognizer.process(inputImage).await()
+            // Cancelling await() does not stop ML Kit's native read of the bitmap.
+            withContext(NonCancellable) { recognizer.process(inputImage).await() }
         } catch (ce: kotlinx.coroutines.CancellationException) {
             throw ce
         } catch (_: Exception) {
@@ -80,12 +82,21 @@ class MlKitOcrEngine : OcrEngine {
             scriptsDetected = detectedScripts,
             durationMs = elapsed,
             metrics = metrics,
+            labels = visionText?.textBlocks.orEmpty().flatMap { block ->
+                block.lines.flatMap { line ->
+                    line.elements.mapNotNull { word ->
+                        val box = word.boundingBox ?: return@mapNotNull null
+                        if (box.isEmpty || box.left <= 0 || box.right >= bitmap.width) return@mapNotNull null
+                        com.visionmate.voice.PrintTargets.hit(word.text, box.exactCenterX() / bitmap.width)
+                    }
+                }
+            },
         )
     }
 
     override fun close() {
-        runCatching { latinRecognizer.close() }
-        runCatching { devanagariRecognizer.close() }
+        if (latinRecognizer.isInitialized()) latinRecognizer.value.close()
+        if (devanagariRecognizer.isInitialized()) devanagariRecognizer.value.close()
     }
 
     private data class PositionedLine(

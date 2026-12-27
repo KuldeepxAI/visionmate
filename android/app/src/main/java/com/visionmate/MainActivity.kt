@@ -1,11 +1,9 @@
 package com.visionmate
 
 import android.Manifest
-import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.speech.RecognizerIntent
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -17,6 +15,13 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
@@ -111,6 +116,36 @@ fun VisionMateApp(
     val lifecycleOwner = LocalLifecycleOwner.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    var typing by remember { mutableStateOf(false) }
+    val openQuestion: () -> Unit = {
+        viewModel.stopSpeechOrProcessing()
+        typing = true
+    }
+    if (typing) {
+        var question by remember { mutableStateOf("") }
+        val hindi = uiState.selectedLanguage == com.visionmate.model.AppLanguage.HINDI
+        AlertDialog(
+            onDismissRequest = { typing = false },
+            title = { Text(if (hindi) "Visi से पूछें" else "Ask Visi") },
+            text = {
+                OutlinedTextField(
+                    value = question,
+                    onValueChange = { question = it.take(320) },
+                    label = { Text(if (hindi) "आप क्या जानना चाहते हैं?" else "What would you like to know?") },
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = question.isNotBlank(),
+                    onClick = { typing = false; viewModel.askTyped(question) },
+                ) { Text(if (hindi) "पूछें" else "Ask") }
+            },
+            dismissButton = {
+                TextButton(onClick = { typing = false }) { Text(if (hindi) "रद्द करें" else "Cancel") }
+            },
+        )
+    }
+
     val cameraPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
         onResult = { granted -> viewModel.onCameraPermissionChanged(granted) },
@@ -138,22 +173,6 @@ fun VisionMateApp(
     val projectorSideloadLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
         onResult = { uri -> uri?.let { viewModel.onSideloadProjectorPicked(it) } },
-    )
-
-    // Zero-permission Android Speech Recognizer for hands-free follow-up questions on the current photo
-    val voiceQuestionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult(),
-        onResult = { res ->
-            if (res.resultCode == Activity.RESULT_OK) {
-                val spoken = res.data
-                    ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
-                    ?.firstOrNull()
-                    ?.trim()
-                if (!spoken.isNullOrEmpty()) {
-                    viewModel.askFollowUp(spoken)
-                }
-            }
-        },
     )
 
     LaunchedEffect(Unit) {
@@ -200,6 +219,7 @@ fun VisionMateApp(
 
     when (uiState.currentScreen) {
         VisionScreen.CAPTURE -> {
+            DisposableEffect(viewModel) { onDispose { viewModel.detachCamera() } }
             CaptureScreen(
                 uiState = uiState,
                 lifecycleOwner = lifecycleOwner,
@@ -220,6 +240,7 @@ fun VisionMateApp(
                 onStopAction = viewModel::stopSpeechOrProcessing,
                 onOpenLastResult = { viewModel.navigateTo(VisionScreen.RESULT) },
                 onOverrideQualityGate = viewModel::overrideQualityGateAndAnalyze,
+                onType = openQuestion,
                 onVisiOrbTapped = {
                     if (!uiState.voiceState.hasMicPermission) {
                         micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
@@ -244,24 +265,14 @@ fun VisionMateApp(
                         viewModel.navigateTo(VisionScreen.CAPTURE)
                     },
                     onOpenPackSetup = { viewModel.navigateTo(VisionScreen.SETUP) },
-                    onAskFollowUp = viewModel::askFollowUp,
+                    onAskFollowUp = viewModel::onQuickAction,
+                    language = uiState.selectedLanguage,
+                    onType = openQuestion,
                     onAskByVoice = {
                         if (uiState.voiceState.hasMicPermission) {
                             viewModel.onVisiOrbTapped()
                         } else {
-                            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                                putExtra(RecognizerIntent.EXTRA_LANGUAGE, uiState.selectedLanguage.localeTag)
-                                putExtra(
-                                    RecognizerIntent.EXTRA_PROMPT,
-                                    if (uiState.selectedLanguage.code == "hi") {
-                                        "इस फ़ोटो के बारे में अपना सवाल पूछें"
-                                    } else {
-                                        "Ask a question about this photo"
-                                    },
-                                )
-                            }
-                            runCatching { voiceQuestionLauncher.launch(intent) }
+                            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                         }
                     },
                     voiceState = uiState.voiceState,
@@ -279,6 +290,7 @@ fun VisionMateApp(
                 onToggleAutoSpeak = viewModel::setAutoSpeak,
                 onToggleSonar = viewModel::setSonarFeedback,
                 onToggleVolumeShutter = viewModel::setVolumeShutter,
+                onToggleFollowUp = viewModel::setAutoFollowUp,
                 onToggleAutoListen = viewModel::setAutoListenOnLaunch,
                 onReadSafetyAloud = viewModel::speakSafetyNotice,
                 onStartOrResumeDownload = viewModel::startOrResumePackDownload,

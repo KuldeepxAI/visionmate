@@ -123,7 +123,7 @@ class VoiceIntentRouterTest {
             VoiceIntentRouter.route("ab kya dikh raha hai", hasActiveScene = true, isOnResultScreen = true),
         )
         assertEquals(
-            VoiceIntent.DescribeScene,
+            VoiceIntent.Retake,
             VoiceIntentRouter.route("look again", hasActiveScene = true, isOnResultScreen = true),
         )
     }
@@ -139,12 +139,14 @@ class VoiceIntentRouterTest {
             override val isOnDevicePreferred: Boolean = true
             override fun startListening(
                 language: AppLanguage,
+                onReady: () -> Unit,
                 onPartialResult: (String) -> Unit,
                 onFinalResult: (String) -> Unit,
                 onNoSpeechOrTimeout: () -> Unit,
                 onError: (String) -> Unit,
             ) {
                 starts++
+                onReady()
             }
             override fun stopListening() = Unit
             override fun cancel() { cancels++ }

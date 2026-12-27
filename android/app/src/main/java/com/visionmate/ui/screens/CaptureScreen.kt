@@ -92,6 +92,7 @@ fun CaptureScreen(
     onStopAction: () -> Unit,
     onOpenLastResult: () -> Unit,
     onOverrideQualityGate: () -> Unit,
+    onType: () -> Unit = {},
     onVisiOrbTapped: () -> Unit = {},
 ) {
     val isHindi = uiState.selectedLanguage == AppLanguage.HINDI
@@ -527,6 +528,12 @@ fun CaptureScreen(
                             textAlign = TextAlign.Center,
                         )
                     }
+                }
+            }
+
+            if (!uiState.isProcessing && uiState.safetyNoticeAcknowledged) {
+                androidx.compose.material3.TextButton(onClick = onType, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (isHindi) "सवाल लिखें" else "Type a question")
                 }
             }
 

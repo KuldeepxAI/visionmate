@@ -12,8 +12,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Coordinates the hands-free Visi Live conversational loop:
- * - Pauses mic cleanly while VisionMate speaks (zero self-echo!)
- * - Automatically opens an 8-second follow-up listening window right after speech finishes
+ * - Pauses mic cleanly while VisionMate speaks
+ * - Automatically opens a bounded follow-up listening window right after speech finishes
  * - Sleeps gently after 2 consecutive silent windows to save battery
  * - Supports instant single-tap / voice-button barge-in anytime
  */
@@ -31,15 +31,25 @@ class VoiceSessionController(
     val voiceState: StateFlow<VoiceUiState> = _voiceState.asStateFlow()
 
     private var followUpTimerJob: Job? = null
+    private var generation = 0L
+    private var listeningTimeout: Job? = null
+    private var sessionOpen = false
+    private fun invalidate() {
+        generation++
+        listeningTimeout?.cancel()
+        followUpTimerJob?.cancel()
+    }
+
     private var consecutiveSilences = 0
 
     fun setHasMicPermission(granted: Boolean) {
+        if (!granted) pauseListening()
         _voiceState.update { it.copy(hasMicPermission = granted) }
     }
 
     fun setAutoListenEnabled(enabled: Boolean) {
         _voiceState.update { it.copy(autoListenEnabled = enabled) }
-        if (!enabled) {
+        if (!enabled && followUpTimerJob?.isActive == true) {
             pauseListening()
         }
     }
@@ -51,30 +61,57 @@ class VoiceSessionController(
             return
         }
 
-        followUpTimerJob?.cancel()
-        if (playChime) onPlayWakeChime()
+        invalidate()
+        sessionOpen = true
+        if (!isFollowUp) consecutiveSilences = 0
+        val id = generation
 
         val language = currentLanguageProvider()
         _voiceState.update {
             it.copy(
-                phase = if (isFollowUp) VoicePhase.FOLLOW_UP_WINDOW else VoicePhase.LISTENING,
+                phase = VoicePhase.STARTING,
                 partialTranscript = "",
-                isUsingOnDeviceStt = speechEngine.isOnDevicePreferred,
-                statusHint = when {
-                    isFollowUp && language == AppLanguage.HINDI -> "कोई और सवाल पूछें…"
-                    isFollowUp -> "Ask a follow-up…"
-                    language == AppLanguage.HINDI -> "सुन रहा हूँ…"
-                    else -> "Listening…"
-                },
+                statusHint = if (language == AppLanguage.HINDI) "माइक शुरू हो रहा है…" else "Starting microphone…",
             )
         }
-
+        fun silence() {
+            if (generation != id) return
+            invalidate()
+            speechEngine.cancel()
+            _voiceState.update { it.copy(phase = VoicePhase.IDLE, partialTranscript = "", statusHint = "") }
+            if (isFollowUp && ++consecutiveSilences < MAX_SILENT_WINDOWS && !isTalkBackActiveProvider()) {
+                onAssistantFinishedSpeaking()
+            } else {
+                sessionOpen = false
+                consecutiveSilences = 0
+            }
+        }
+        listeningTimeout = scope.launch {
+            delay(5_000)
+            if (generation == id) {
+                pauseListening()
+                _voiceState.update { it.copy(statusHint = "Microphone unavailable. Try again.") }
+            }
+        }
         speechEngine.startListening(
             language = language,
-            onPartialResult = { partial ->
-                _voiceState.update { it.copy(partialTranscript = partial) }
+            onReady = {
+                if (id == generation) {
+                    listeningTimeout?.cancel()
+                    _voiceState.update { it.copy(
+                        phase = if (isFollowUp) VoicePhase.FOLLOW_UP_WINDOW else VoicePhase.LISTENING,
+                        isUsingOnDeviceStt = speechEngine.isOnDevicePreferred, statusHint = "",
+                    ) }
+                    if (playChime) onPlayWakeChime()
+                    listeningTimeout = scope.launch { delay(15_000); silence() }
+                }
             },
-            onFinalResult = { transcript ->
+            onPartialResult = { partial ->
+                if (id == generation) _voiceState.update { it.copy(partialTranscript = partial) }
+            },
+            onFinalResult = final@{ transcript ->
+                if (id != generation) return@final
+                invalidate()
                 consecutiveSilences = 0
                 val intent = VoiceIntentRouter.route(
                     rawTranscript = transcript,
@@ -91,17 +128,11 @@ class VoiceSessionController(
                 }
                 onIntent(intent)
             },
-            onNoSpeechOrTimeout = {
-                consecutiveSilences++
-                if (isFollowUp && consecutiveSilences < MAX_SILENT_WINDOWS && !isTalkBackActiveProvider()) {
-                    // Gently offer one more brief moment only once before resting
-                    _voiceState.update { it.copy(phase = VoicePhase.IDLE, partialTranscript = "", statusHint = "") }
-                } else {
-                    consecutiveSilences = 0
-                    _voiceState.update { it.copy(phase = VoicePhase.IDLE, partialTranscript = "", statusHint = "") }
-                }
-            },
-            onError = { message ->
+            onNoSpeechOrTimeout = ::silence,
+            onError = error@{ message ->
+                if (id != generation) return@error
+                invalidate()
+                sessionOpen = false
                 consecutiveSilences = 0
                 _voiceState.update {
                     it.copy(
@@ -115,7 +146,7 @@ class VoiceSessionController(
     }
 
     fun onAssistantStartedProcessing() {
-        followUpTimerJob?.cancel()
+        invalidate()
         speechEngine.cancel()
         _voiceState.update {
             it.copy(phase = VoicePhase.THINKING, partialTranscript = "")
@@ -123,7 +154,7 @@ class VoiceSessionController(
     }
 
     fun onAssistantStartedSpeaking() {
-        followUpTimerJob?.cancel()
+        invalidate()
         speechEngine.cancel()
         _voiceState.update {
             it.copy(phase = VoicePhase.SPEAKING, partialTranscript = "")
@@ -137,7 +168,7 @@ class VoiceSessionController(
      */
     fun onAssistantFinishedSpeaking() {
         val state = _voiceState.value
-        if (!state.autoListenEnabled || !state.hasMicPermission || isTalkBackActiveProvider()) {
+        if (!sessionOpen || !state.autoListenEnabled || !state.hasMicPermission || isTalkBackActiveProvider()) {
             _voiceState.update { it.copy(phase = VoicePhase.IDLE, partialTranscript = "") }
             return
         }
@@ -151,17 +182,19 @@ class VoiceSessionController(
         followUpTimerJob?.cancel()
         followUpTimerJob = scope.launch {
             delay(ECHO_GUARD_DELAY_MS)
-            startListening(isFollowUp = true, playChime = true)
+            if (sessionOpen && !isTalkBackActiveProvider()) startListening(isFollowUp = true, playChime = true)
         }
     }
 
     fun pauseListening() {
-        followUpTimerJob?.cancel()
+        sessionOpen = false
+        invalidate()
         speechEngine.cancel()
         consecutiveSilences = 0
         _voiceState.update {
             it.copy(
                 phase = VoicePhase.IDLE,
+                lastHeardText = "",
                 partialTranscript = "",
                 statusHint = "",
             )
@@ -169,6 +202,7 @@ class VoiceSessionController(
     }
 
     fun release() {
+        pauseListening()
         followUpTimerJob?.cancel()
         speechEngine.destroy()
     }

@@ -75,6 +75,7 @@ fun SetupScreen(
     onToggleAutoSpeak: (Boolean) -> Unit,
     onToggleSonar: (Boolean) -> Unit,
     onToggleVolumeShutter: (Boolean) -> Unit,
+    onToggleFollowUp: (Boolean) -> Unit = {},
     onToggleAutoListen: (Boolean) -> Unit = {},
     onReadSafetyAloud: () -> Unit,
     onStartOrResumeDownload: () -> Unit,
@@ -230,9 +231,9 @@ fun SetupScreen(
                 ToggleRow(
                     title = if (isHindi) "सोनार और हैप्टिक पल्स" else "Sonar & haptic progress cues",
                     subtitle = if (isHindi) {
-                        "फ़ोटो प्रोसेसिंग के दौरान हर 1.5 सेकंड में हल्का कंपन और बीप"
+                        "फ़ोटो लेते समय संकेत। आवाज़ चालू होने पर देर लगे तो एक छोटा संदेश।"
                     } else {
-                        "Gentle shutter tick and 1.5s sonar pulse while analyzing to avoid silence gaps"
+                        "Shutter and progress pulses. With automatic speech, Visi gives one short update on slower photos."
                     },
                     checked = uiState.sonarFeedbackEnabled,
                     onCheckedChange = onToggleSonar,
@@ -243,11 +244,18 @@ fun SetupScreen(
                     subtitle = if (isHindi) {
                         "बिना स्क्रीन छुए सीधे 'मेरे सामने क्या है' या 'टेक्स्ट पढ़ो' बोलकर बात करें"
                     } else {
-                        "Start hands-free listening automatically when VisionMate opens and after each answer"
+                        "Start hands-free listening automatically when VisionMate opens"
                     },
-                    checked = uiState.voiceState.autoListenEnabled,
+                    checked = uiState.autoStart,
                     onCheckedChange = onToggleAutoListen,
                     testTag = "toggle_auto_listen",
+                )
+                ToggleRow(
+                    title = if (isHindi) "जवाब के बाद फिर सुनें" else "Listen after a voice answer",
+                    subtitle = if (isHindi) "TalkBack में हर बार बोलने का बटन दबाएँ।" else "During a voice session. With TalkBack, press Talk for each turn.",
+                    checked = uiState.voiceState.autoListenEnabled,
+                    onCheckedChange = onToggleFollowUp,
+                    testTag = "toggle_follow_up",
                 )
                 ToggleRow(
                     title = if (isHindi) "वॉल्यूम अप से फ़ोटो कैप्चर" else "Volume Up shutter shortcut",
@@ -262,8 +270,8 @@ fun SetupScreen(
                 )
                 Text(
                     text = if (uiState.isTalkBackActive) {
-                        if (isHindi) "TalkBack सक्रिय: केवल कैप्चर परिणाम TalkBack या Listen बटन द्वारा बोले जाते हैं।"
-                        else "TalkBack active: UI labels and auto-results stay with TalkBack; Listen triggers app speech."
+                        if (isHindi) "TalkBack सक्रिय: आवाज़ TalkBack से आती है।"
+                        else "TalkBack active: UI labels and auto-results stay with TalkBack; Listen requests a TalkBack announcement."
                     } else {
                         if (isHindi) "हार्डवेयर कुंजी: वॉल्यूम अप (छोटा प्रेस) = कैप्चर, वॉल्यूम डाउन = आवाज़ नियंत्रण।"
                         else "Hardware keys: short-press Volume Up = Capture (idle camera); Volume Down adjusts volume."

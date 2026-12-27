@@ -8,6 +8,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
@@ -38,6 +39,8 @@ class CameraXManager(
 ) {
     private val captureExecutor: ExecutorService = Executors.newSingleThreadExecutor()
     private var cameraProvider: ProcessCameraProvider? = null
+    private var analysis: ImageAnalysis? = null
+    private var binding = 0L
     private var imageCapture: ImageCapture? = null
     private var boundCamera: Camera? = null
     @Volatile
@@ -60,9 +63,11 @@ class CameraXManager(
         previewView.implementationMode = PreviewView.ImplementationMode.PERFORMANCE
         previewView.scaleType = PreviewView.ScaleType.FILL_CENTER
 
+        val generation = ++binding
         val providerFuture = ProcessCameraProvider.getInstance(context)
         providerFuture.addListener(
             {
+                if (generation != binding) return@addListener
                 try {
                     val provider = providerFuture.get()
                     cameraProvider = provider
@@ -74,7 +79,6 @@ class CameraXManager(
                     val capture = ImageCapture.Builder()
                         .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
                         .build()
-                    imageCapture = capture
 
                     val selector = when {
                         provider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA) ->
@@ -90,12 +94,21 @@ class CameraXManager(
                     }
 
                     provider.unbindAll()
-                    val camera = provider.bindToLifecycle(
-                        lifecycleOwner,
-                        selector,
-                        preview,
-                        capture,
-                    )
+                    @Suppress("DEPRECATION")
+                    val sampler = ImageAnalysis.Builder()
+                        .setTargetResolution(android.util.Size(320, 240))
+                        .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                        .build()
+                    val camera = try {
+                        provider.bindToLifecycle(lifecycleOwner, selector, preview, capture, sampler)
+                            .also { analysis = sampler }
+                    } catch (_: IllegalArgumentException) {
+                        // Some limited cameras cannot bind a third stream.
+                        provider.unbindAll()
+                        analysis = null
+                        provider.bindToLifecycle(lifecycleOwner, selector, preview, capture)
+                    }
+                    imageCapture = capture
                     boundCamera = camera
                     readyWaiter?.complete(true)
                     readyWaiter = null
@@ -120,7 +133,51 @@ class CameraXManager(
         runCatching {
             boundCamera?.cameraControl?.enableTorch(false)
         }
+    }
+
+    fun detach() {
+        binding++
+        turnOffTorchSafely()
+        analysis?.clearAnalyzer()
+        analysis = null
         imageCapture = null
+        boundCamera = null
+        cameraProvider?.unbindAll()
+    }
+
+    /** Voice capture only. A hard deadline keeps tremor or a slow camera from blocking a shot. */
+    internal suspend fun waitForSteadyView(): ViewCheck {
+        val sampler = analysis ?: return ViewCheck.UNAVAILABLE
+        val last = java.util.concurrent.atomic.AtomicReference(ViewCheck.UNAVAILABLE)
+        val ready = CompletableDeferred<Unit>()
+        val stability = SteadyFrame()
+        var nextSample = 0L
+        try {
+            sampler.setAnalyzer(captureExecutor) { frame ->
+                try {
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (now < nextSample || ready.isCompleted) return@setAnalyzer
+                    nextSample = now + 150
+                    val y = frame.planes.firstOrNull() ?: return@setAnalyzer
+                    val buffer = y.buffer
+                    val grid = IntArray(16 * 12) { i ->
+                        val row = (2 * (i / 16) + 1) * frame.height / 24
+                        val col = (2 * (i % 16) + 1) * frame.width / 32
+                        val offset = row * y.rowStride + col * y.pixelStride
+                        if (offset < buffer.limit()) buffer.get(offset).toInt() and 255 else 0
+                    }
+                    val state = stability.check(grid)
+                    last.set(state)
+                    if (state == ViewCheck.STEADY) ready.complete(Unit)
+                } finally {
+                    frame.close()
+                }
+            }
+            withTimeoutOrNull(950L) { ready.await() }
+            return last.get()
+        } finally {
+            sampler.clearAnalyzer()
+        }
     }
 
     /**
@@ -209,10 +266,7 @@ class CameraXManager(
     }
 
     fun release() {
-        turnOffTorchSafely()
-        runCatching { cameraProvider?.unbindAll() }
-        boundCamera = null
-        imageCapture = null
+        detach()
         captureExecutor.shutdown()
     }
 

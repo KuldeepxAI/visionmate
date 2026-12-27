@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 355">
+<defs>
+ <linearGradient id="tin"><stop stop-color="#103147"/><stop offset=".3" stop-color="#27546a"/><stop offset=".76" stop-color="#16394d"/><stop offset="1" stop-color="#091e31"/></linearGradient>
+ <linearGradient id="paper" x2="1" y2=".25"><stop stop-color="#ffd066"/><stop offset=".8" stop-color="#ffb533"/><stop offset="1" stop-color="#ec9425"/></linearGradient>
+ <linearGradient id="rim"><stop stop-color="#70634e"/><stop offset=".3" stop-color="#fff6df"/><stop offset=".8" stop-color="#e3d7bb"/><stop offset="1" stop-color="#776f60"/></linearGradient>
+ <filter id="blur" x="-40%" y="-150%" width="190%" height="400%"><feGaussianBlur stdDeviation="8"/></filter>
+ <filter id="grain"><feTurbulence baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/></filter>
+ <path id="leaf" d="M0 0Q-34-9-39-51Q0-42 0 0M-36-47L0 0" fill="#153947" stroke="#ffbe42" stroke-width="2"/>
+ <g id="bean" fill="#d2e5dd"><path d="M-2-25C-24-23-25 19-5 25C12 4-19-3-2-25M3-25C-11-4 16 2 0 25C23 23 26-21 3-25"/></g>
+</defs>
+<g fill="none" stroke="#817768" stroke-width="2"><path d="M24 67V24H67M543 24H586V67M24 288V331H67M543 331H586V288"/></g>
+<g fill="#4a381b" opacity=".28" filter="url(#blur)"><ellipse cx="226" cy="300" rx="135" ry="9"/><ellipse cx="445" cy="295" rx="113" ry="12"/></g>
+<g transform="rotate(-5 200 190)">
+ <path fill="#aa611d" d="M115 54H286L281 103L302 280L275 301H110Z"/>
+ <path fill="url(#paper)" d="M106 54H286L270 81L275 101L270 116L284 300Q205 294 91 300L105 131L99 107L109 84Z"/>
+ <path fill="#ffe598" d="M106 54L286 54L270 81L108 84Z"/>
+ <path fill="none" stroke="#b06319" d="M105 85L271 81M101 109L273 102M92 285H283" opacity=".6"/>
+ <path fill="#bb6615" opacity=".3" d="M105 131L120 259L92 280ZM269 117L256 255L283 292Z"/>
+ <g transform="translate(187 194)"><path fill="none" stroke="#153947" stroke-width="3" d="M0 0Q-3-38 12-67"/><use href="#leaf" transform="translate(1 -11)"/><use href="#leaf" transform="translate(1 -8) scale(-.8 .8)"/><use href="#leaf" transform="translate(6 -42) rotate(64) scale(.65)"/></g>
+ <text x="188" y="255" text-anchor="middle" font-family="Georgia,serif" font-size="64" fill="#122f3a">TEA</text>
+</g>
+<g transform="rotate(4 420 200)">
+ <path fill="url(#rim)" d="M325 104H512V287C512 309 325 309 325 287Z"/>
+ <path fill="url(#tin)" d="M325 99H512V280C512 302 325 302 325 280Z"/>
+ <path fill="url(#rim)" d="M322 91H515V106C515 127 322 127 322 106Z"/>
+ <ellipse fill="#eee3cc" cx="418.5" cy="91" rx="96.5" ry="14"/><ellipse fill="#b4a891" cx="418.5" cy="91" rx="85" ry="9"/>
+ <use href="#bean" transform="translate(404 169) rotate(-27)"/><use href="#bean" transform="translate(441 180) rotate(32) scale(.8)"/>
+ <text x="418" y="246" text-anchor="middle" font-family="Georgia,serif" font-size="41" fill="#fff3d5" textLength="165" lengthAdjust="spacingAndGlyphs">COFFEE</text>
+</g>
+<rect width="100%" height="100%" filter="url(#grain)" opacity=".08" style="mix-blend-mode:multiply"/>
+</svg>

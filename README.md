@@ -21,7 +21,7 @@
 
 VisionMate reads printed text and answers questions about a photo on your Android phone. You can ask by voice or type. The optional VisionPsy2-850M pack supports scene descriptions and follow-up questions. No account or subscription is needed.
 
-> **Beta 5 is available as source code.** [Build it from source](#build-from-source-for-developers) · [What's changed](RELEASE_NOTES_v1.0.0-beta5.md) · [POCO tests and limitations](docs/BETA5_POCO.md). This update doesn't include a signed APK. Earlier downloads may lack the commands below.
+> **[Download Beta 5 for Android](https://github.com/KuldeepxAI/visionmate/releases/tag/v1.0.0-beta5)** · [What's changed](RELEASE_NOTES_v1.0.0-beta5.md) · [POCO tests and limitations](docs/BETA5_POCO.md). This arm64 APK is debug-signed and debuggable. Use it for testing only.
 >
 > Visi works from still photos. Say “look again” when something moves. Verify important details independently, particularly for travel, traffic and medicine.
 
@@ -69,8 +69,8 @@ All captures below are recorded **directly on a real POCO X4 Pro 5G** (Snapdrago
 ## Quick Start for Users (No Coding Needed!)
 
 ### Step 1: Download & Install the App
-1. Open the [**Releases**](https://github.com/KuldeepxAI/visionmate/releases) page on your Android phone.
-2. Choose the arm64 APK for the release you want. Check its SHA-256 against the release notes if supplied.
+1. Open the [**Beta 5 prerelease**](https://github.com/KuldeepxAI/visionmate/releases/tag/v1.0.0-beta5) on your Android phone.
+2. Under **Assets**, download `VisionMate-v1.0.0-beta5-arm64-v8a-debug.apk`. Check its SHA-256 against the [release notes](RELEASE_NOTES_v1.0.0-beta5.md).
 3. Tap the downloaded file to install.
    - *Android may ask you to allow **"Install unknown apps"** for your browser or Files app — tap **Allow** once.*
    - Stop if Android reports an unexpected security or signing warning.

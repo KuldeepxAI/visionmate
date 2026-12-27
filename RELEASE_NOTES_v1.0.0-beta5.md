@@ -1,8 +1,14 @@
 # VisionMate v1.0.0-beta5
 
-Android source preview · arm64-v8a · version code 7
+Android testing prerelease · arm64-v8a · version code 7
 
-This update includes the app source, tests and device reports. [Build Beta 5 locally](README.md#build-from-source-for-developers). The existing GitHub downloads are unchanged.
+[Download Beta 5](https://github.com/KuldeepxAI/visionmate/releases/tag/v1.0.0-beta5) · [Build locally](README.md#build-from-source-for-developers)
+
+This APK is debug-signed and debuggable. Use it for testing only. If you installed Beta 1 from GitHub, try updating in place. Both APKs share the same signing certificate. If Android refuses the update, keep your existing installation and report the issue before uninstalling. Uninstalling can remove your settings and offline packs.
+
+**SHA-256 for `VisionMate-v1.0.0-beta5-arm64-v8a-debug.apk`**
+
+    d8b3c7f9cdfe26a421b18a9e7ebdb99cb9081ddca9049ffab1d673d9bedaaa86
 
 ## Coming from Beta 1
 

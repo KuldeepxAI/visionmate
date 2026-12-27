@@ -6,7 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -14,7 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.HealthAndSafety
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -54,13 +55,14 @@ fun FirstRunSafetyDialog(
     ) {
         Card(
             modifier = Modifier
+                .widthIn(max = 560.dp)
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             shape = MaterialTheme.shapes.extraLarge,
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface,
             ),
-            border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+
         ) {
             Column(
                 modifier = Modifier
@@ -73,11 +75,10 @@ fun FirstRunSafetyDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.HealthAndSafety,
+                    androidx.compose.foundation.Image(
+                        painterResource(R.drawable.ic_launcher_foreground),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(34.dp),
+                        modifier = Modifier.size(56.dp),
                     )
                     Text(
                         text = if (selectedLanguage == AppLanguage.HINDI) {
@@ -91,45 +92,7 @@ fun FirstRunSafetyDialog(
                     )
                 }
 
-                // Eyes-free language selector right on first launch
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    AppLanguage.entries.forEach { lang ->
-                        val selected = lang == selectedLanguage
-                        if (selected) {
-                            Button(
-                                onClick = { onSelectLanguage(lang) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(52.dp)
-                                    .testTag("safety_lang_${lang.code}"),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.secondary,
-                                    contentColor = MaterialTheme.colorScheme.onSecondary,
-                                ),
-                            ) {
-                                Text(lang.nativeLabel, style = MaterialTheme.typography.labelLarge)
-                            }
-                        } else {
-                            OutlinedButton(
-                                onClick = { onSelectLanguage(lang) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(52.dp)
-                                    .testTag("safety_lang_${lang.code}"),
-                                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
-                            ) {
-                                Text(
-                                    lang.nativeLabel,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
-                        }
-                    }
-                }
+                LanguagePicker(selectedLanguage, "safety", onSelectLanguage)
 
                 Text(
                     text = SpeechTextFormatter.safetyNotice(selectedLanguage),
@@ -151,7 +114,7 @@ fun FirstRunSafetyDialog(
                     onClick = onReadAloud,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(54.dp)
+                        .heightIn(min = 54.dp)
                         .testTag("safety_read_aloud_button"),
                     border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.secondary),
                 ) {
@@ -172,7 +135,7 @@ fun FirstRunSafetyDialog(
                     onClick = onAcknowledge,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(60.dp)
+                        .heightIn(min = 60.dp)
                         .testTag("safety_acknowledge_button"),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,

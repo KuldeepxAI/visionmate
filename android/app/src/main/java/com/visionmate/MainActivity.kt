@@ -15,7 +15,13 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -124,11 +130,23 @@ fun VisionMateApp(
     if (typing) {
         var question by remember { mutableStateOf("") }
         val hindi = uiState.selectedLanguage == com.visionmate.model.AppLanguage.HINDI
+        val focus = remember { FocusRequester() }
+        val submit: () -> Unit = {
+            if (typing && question.isNotBlank()) {
+                typing = false
+                viewModel.askTyped(question)
+            }
+        }
         AlertDialog(
             onDismissRequest = { typing = false },
             title = { Text(if (hindi) "Visi से पूछें" else "Ask Visi") },
             text = {
+                LaunchedEffect(Unit) { if (!uiState.isTalkBackActive) focus.requestFocus() }
                 OutlinedTextField(
+                    modifier = Modifier.focusRequester(focus),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = { submit() }),
+                    maxLines = 4,
                     value = question,
                     onValueChange = { question = it.take(320) },
                     label = { Text(if (hindi) "आप क्या जानना चाहते हैं?" else "What would you like to know?") },
@@ -137,7 +155,7 @@ fun VisionMateApp(
             confirmButton = {
                 TextButton(
                     enabled = question.isNotBlank(),
-                    onClick = { typing = false; viewModel.askTyped(question) },
+                    onClick = submit,
                 ) { Text(if (hindi) "पूछें" else "Ask") }
             },
             dismissButton = {
@@ -255,6 +273,7 @@ fun VisionMateApp(
             val result = uiState.latestResult
             if (result != null) {
                 ResultScreen(
+                    talkBack = uiState.isTalkBackActive,
                     result = result,
                     isSpeaking = uiState.isSpeaking,
                     packState = uiState.packState,
@@ -290,6 +309,7 @@ fun VisionMateApp(
                 onToggleAutoSpeak = viewModel::setAutoSpeak,
                 onToggleSonar = viewModel::setSonarFeedback,
                 onToggleVolumeShutter = viewModel::setVolumeShutter,
+                onToggleTapShutter = viewModel::setTapShutter,
                 onToggleFollowUp = viewModel::setAutoFollowUp,
                 onToggleAutoListen = viewModel::setAutoListenOnLaunch,
                 onReadSafetyAloud = viewModel::speakSafetyNotice,

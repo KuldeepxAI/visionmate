@@ -186,6 +186,7 @@ data class VisionMateUiState(
     val autoSpeakResults: Boolean = true,
     val sonarFeedbackEnabled: Boolean = true,
     val volumeShutterEnabled: Boolean = true,
+    val tapShutterEnabled: Boolean = false,
     val isTalkBackActive: Boolean = false,
     val voiceAvailability: VoiceAvailability = VoiceAvailability(),
     val latestResult: CaptureResultItem? = null,

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -58,6 +59,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.visionmate.R
+import com.visionmate.ui.components.LanguagePicker
 import com.visionmate.model.AppLanguage
 import com.visionmate.model.ModelPackManifest
 import com.visionmate.model.PackInstallSource
@@ -84,6 +86,7 @@ fun SetupScreen(
     onPickSideloadProjector: () -> Unit,
     onImportSideloadPack: () -> Unit,
     onRemovePack: () -> Unit,
+    onToggleTapShutter: (Boolean) -> Unit,
 ) {
     BackHandler { onBack() }
 
@@ -132,56 +135,18 @@ fun SetupScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // 1. Language & Offline Voice Status
-            SectionCard(
-                title = if (isHindi) "भाषा और ऑफ़लाइन आवाज़" else "Language & Offline Voices",
+            SettingsSection(
+                title = if (isHindi) "भाषा और ऑफ़लाइन आवाज़" else "Language and offline voices",
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    AppLanguage.entries.forEach { lang ->
-                        val selected = lang == uiState.selectedLanguage
-                        if (selected) {
-                            Button(
-                                onClick = { onSelectLanguage(lang) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(54.dp)
-                                    .testTag("setup_lang_${lang.code}"),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                ),
-                            ) {
-                                Text(lang.nativeLabel, style = MaterialTheme.typography.titleMedium)
-                            }
-                        } else {
-                            OutlinedButton(
-                                onClick = { onSelectLanguage(lang) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(54.dp)
-                                    .testTag("setup_lang_${lang.code}"),
-                                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
-                            ) {
-                                Text(
-                                    lang.nativeLabel,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(4.dp))
-
+                LanguagePicker(uiState.selectedLanguage, "setup", onSelectLanguage)
                 VoiceStatusRow(
                     label = "English (en-IN)",
+                    hindi = isHindi,
                     available = uiState.voiceAvailability.englishAvailable,
                 )
                 VoiceStatusRow(
                     label = "हिन्दी (hi-IN)",
+                    hindi = isHindi,
                     available = uiState.voiceAvailability.hindiAvailable,
                 )
 
@@ -194,7 +159,7 @@ fun SetupScreen(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(48.dp)
+                            .heightIn(min = 48.dp)
                             .testTag("open_tts_settings_button"),
                         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.secondary),
                     ) {
@@ -205,7 +170,7 @@ fun SetupScreen(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = if (isHindi) "Android TTS वॉइस सेटिंग्स खोलें" else "Open Android TTS Voice Settings",
+                            text = if (isHindi) "Android TTS वॉइस सेटिंग्स खोलें" else "Android voice settings",
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.secondary,
                         )
@@ -214,15 +179,15 @@ fun SetupScreen(
             }
 
             // 2. Audio & TalkBack Accessibility Preferences
-            SectionCard(
-                title = if (isHindi) "ऑडियो और एक्सेसिबिलिटी" else "Audio & Accessibility",
+            SettingsSection(
+                title = if (isHindi) "ऑडियो और एक्सेसिबिलिटी" else "Audio and accessibility",
             ) {
                 ToggleRow(
-                    title = if (isHindi) "परिणाम अपने आप बोलें" else "Auto-speak captured results",
+                    title = if (isHindi) "परिणाम अपने आप बोलें" else "Read results aloud",
                     subtitle = if (isHindi) {
-                        "TalkBack के साथ सुरक्षित ऑडियो फ़ोकस (टच या वॉल्यूम डाउन से तुरंत रुकता है)"
+                        "TalkBack चालू होने पर सिर्फ़ TalkBack बोलता है।"
                     } else {
-                        "TalkBack-safe transient audio focus; stops instantly with Stop button or new tap"
+                        "When TalkBack is on, only TalkBack speaks."
                     },
                     checked = uiState.autoSpeakResults,
                     onCheckedChange = onToggleAutoSpeak,
@@ -240,7 +205,7 @@ fun SetupScreen(
                     testTag = "toggle_sonar_feedback",
                 )
                 ToggleRow(
-                    title = if (isHindi) "ऐप खुलते ही बोलकर सुनें (Visi Live)" else "Auto-listen on launch (Visi Live)",
+                    title = if (isHindi) "ऐप खुलते ही बोलकर सुनें (Visi Live)" else "Listen when the app opens",
                     subtitle = if (isHindi) {
                         "बिना स्क्रीन छुए सीधे 'मेरे सामने क्या है' या 'टेक्स्ट पढ़ो' बोलकर बात करें"
                     } else {
@@ -268,6 +233,14 @@ fun SetupScreen(
                     onCheckedChange = onToggleVolumeShutter,
                     testTag = "toggle_volume_shutter",
                 )
+                ToggleRow(
+                    title = if (isHindi) "कैमरे पर टैप करके फ़ोटो लें" else "Tap anywhere on the camera image",
+                    subtitle = if (isHindi) "कैमरा तैयार होने पर टैप करें। पिछली बार चुना गया मोड इस्तेमाल होगा।"
+                        else "When idle, capture in the last mode you used. With TalkBack, focus the camera and double-tap.",
+                    checked = uiState.tapShutterEnabled,
+                    onCheckedChange = onToggleTapShutter,
+                    testTag = "toggle_tap_shutter",
+                )
                 Text(
                     text = if (uiState.isTalkBackActive) {
                         if (isHindi) "TalkBack सक्रिय: आवाज़ TalkBack से आती है।"
@@ -282,7 +255,7 @@ fun SetupScreen(
             }
 
             // 3. Optional Offline AI Brain (VisionPsy2-850M Scene Pack)
-            SectionCard(
+            SettingsSection(
                 title = if (isHindi) "ऑफ़लाइन AI ब्रेन (VisionPsy2-850M)" else "Offline AI Brain (VisionPsy2-850M)",
             ) {
                 Text(
@@ -351,7 +324,7 @@ fun SetupScreen(
                                 onClick = onPickSideloadWeights,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(48.dp)
+                                    .heightIn(min = 48.dp)
                                     .testTag("sideload_pick_weights_button"),
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             ) {
@@ -367,7 +340,7 @@ fun SetupScreen(
                                 onClick = onPickSideloadProjector,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(48.dp)
+                                    .heightIn(min = 48.dp)
                                     .testTag("sideload_pick_projector_button"),
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             ) {
@@ -391,7 +364,7 @@ fun SetupScreen(
                             enabled = canImport,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(48.dp)
+                                .heightIn(min = 48.dp)
                                 .testTag("sideload_verify_install_button"),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.secondary,
@@ -408,7 +381,7 @@ fun SetupScreen(
             }
 
             // 4. Safety Disclosure & Open-Source / Privacy Notices
-            SectionCard(
+            SettingsSection(
                 title = if (isHindi) "सुरक्षा, गोपनीयता और लाइसेंस" else "Safety, Privacy & Model Notices",
             ) {
                 Row(
@@ -431,7 +404,7 @@ fun SetupScreen(
                     onClick = onReadSafetyAloud,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("setup_read_safety_button"),
                     border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
                 ) {
@@ -458,9 +431,11 @@ fun SetupScreen(
                         tint = MaterialTheme.colorScheme.secondary,
                     )
                     Text(
-                        text = "Privacy: 100% on-device photo and text processing — no photos or recognized text leave your phone. " +
-                            "Bundled Google ML Kit SDKs may collect standard diagnostic and performance metrics per Google ML Kit terms.\n\n" +
-                            "Notices: VisionMate v2 (Apache 2.0) • Modular OcrEngine / SceneEngine interfaces • Optional VisionPsy2-850M GGUF pack (Apache 2.0).",
+                        text = if (isHindi) {
+                            "फ़ोटो और पहचाना गया टेक्स्ट आपके फ़ोन पर रहते हैं। Google ML Kit ऐप के कामकाज और त्रुटियों से जुड़ी जानकारी एकत्र कर सकता है।"
+                        } else {
+                            "Photos and recognized text stay on your phone. Google ML Kit may collect diagnostic and performance data."
+                        } + "\n\nVisionMate · Apache 2.0\nVisionPsy2-850M · Apache 2.0",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -471,44 +446,34 @@ fun SetupScreen(
 }
 
 @Composable
-private fun SectionCard(
+private fun SettingsSection(
     title: String,
     content: @Composable () -> Unit,
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .widthIn(max = 640.dp),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
+    Column(
+        modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.semantics { heading() },
-            )
-            content()
-        }
+        androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.semantics { heading() },
+        )
+        content()
     }
 }
 
 @Composable
 private fun VoiceStatusRow(
+    hindi: Boolean,
     label: String,
     available: Boolean,
 ) {
-    Row(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(
             text = label,
@@ -526,7 +491,9 @@ private fun VoiceStatusRow(
                 modifier = Modifier.size(18.dp),
             )
             Text(
-                text = if (available) "Offline voice ready" else "Voice pack missing",
+                text = if (hindi) {
+                    if (available) "ऑफ़लाइन आवाज़ तैयार है" else "आवाज़ का पैक उपलब्ध नहीं है"
+                } else if (available) "Offline voice ready" else "Voice pack missing",
                 style = MaterialTheme.typography.labelMedium,
                 color = if (available) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
             )
@@ -545,6 +512,7 @@ private fun ToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 56.dp)
             .toggleable(
                 value = checked,
                 role = Role.Switch,
@@ -594,7 +562,7 @@ private fun PackStatusPanel(
                 enabled = canDownload,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(54.dp)
+                    .heightIn(min = 54.dp)
                     .testTag("pack_download_button"),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -631,7 +599,7 @@ private fun PackStatusPanel(
                     onClick = onPauseDownload,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("pack_pause_button"),
                     border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error),
                 ) {
@@ -706,7 +674,7 @@ private fun PackStatusPanel(
                         onClick = onRemovePack,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(48.dp)
+                            .heightIn(min = 48.dp)
                             .testTag("pack_remove_button"),
                         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error),
                     ) {
@@ -737,7 +705,7 @@ private fun PackStatusPanel(
                     onClick = onStartOrResumeDownload,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp)
+                        .heightIn(min = 50.dp)
                         .testTag("pack_resume_button"),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,

@@ -117,7 +117,7 @@ class VisionMateViewModel(
 
     private fun onSpokenIntent(intent: VoiceIntent) {
         noteLanguage(voiceController.voiceState.value.lastHeardText)
-        handleVoiceIntent(intent)
+        handleVoiceIntent(intent, voiceController.voiceState.value.lastHeardText)
     }
     private var evidence: Bitmap? = null
     private var evidenceExpiry: Job? = null
@@ -191,6 +191,7 @@ class VisionMateViewModel(
                         autoStart = prefs.autoListenOnLaunch,
                         autoSpeakResults = prefs.autoSpeakResults,
                         sonarFeedbackEnabled = prefs.sonarFeedbackEnabled,
+                        tapShutterEnabled = prefs.tapShutterEnabled,
                         volumeShutterEnabled = prefs.volumeShutterEnabled,
                         activeMode = prefs.lastCaptureMode,
                     )
@@ -312,6 +313,10 @@ class VisionMateViewModel(
         viewModelScope.launch { preferencesStore.setSonarFeedbackEnabled(enabled) }
     }
 
+    fun setTapShutter(enabled: Boolean) {
+        viewModelScope.launch { preferencesStore.setTapShutterEnabled(enabled) }
+    }
+
     fun setVolumeShutter(enabled: Boolean) {
         viewModelScope.launch { preferencesStore.setVolumeShutterEnabled(enabled) }
     }
@@ -425,7 +430,7 @@ class VisionMateViewModel(
         noteLanguage(question)
         handleVoiceIntent(com.visionmate.voice.VoiceIntentRouter.route(
             question, canAskCurrent(), _uiState.value.currentScreen == VisionScreen.RESULT,
-        ))
+        ), question)
     }
 
     fun onQuickAction(action: String) {
@@ -442,7 +447,7 @@ class VisionMateViewModel(
         }
     }
 
-    private fun inspectPrint(query: String? = null, price: Boolean = false, fresh: Boolean = false, target: String? = null, hinglish: Boolean = false) {
+    private fun inspectPrint(query: String? = null, price: Boolean = false, fresh: Boolean = false, target: String? = null, hinglish: Boolean = false, utterance: String? = null) {
         val state = _uiState.value
         val item = state.latestResult
         val language = state.selectedLanguage
@@ -456,7 +461,7 @@ class VisionMateViewModel(
         }, mixed)
         if (!fresh && state.currentScreen == VisionScreen.RESULT && item != null) {
             if ((item.mode == CaptureMode.READ_TEXT || document.hasText) && (target != null || price || query != null)) {
-                respond(answer(document))
+                respond(answer(document), utterance)
                 return
             }
             if (item.mode == CaptureMode.DESCRIBE_SCENE && image != null) {
@@ -479,7 +484,7 @@ class VisionMateViewModel(
                     }
                     if (visionModelManager.isRequestCurrent(id)) {
                         _uiState.update { it.copy(latestResult = item) }
-                        respond(text, query)
+                        respond(text, utterance ?: query)
                     }
                 }
                 return
@@ -495,7 +500,7 @@ class VisionMateViewModel(
     private fun visualTurn(question: String, fresh: Boolean) {
         if (document.isDiscussingLabel && _uiState.value.currentScreen == VisionScreen.RESULT) {
             com.visionmate.voice.PrintTargets.continuation(question)?.let {
-                inspectPrint(target = it, hinglish = mixedTurn)
+                inspectPrint(target = it, hinglish = mixedTurn, utterance = question)
                 return
             }
         }
@@ -534,7 +539,7 @@ class VisionMateViewModel(
         }
     }
 
-    private fun handleVoiceIntent(intent: VoiceIntent) {
+    private fun handleVoiceIntent(intent: VoiceIntent, utterance: String? = null) {
         val lang = _uiState.value.selectedLanguage
         when (intent) {
             is VoiceIntent.ProgressSpeech -> {
@@ -551,9 +556,9 @@ class VisionMateViewModel(
             VoiceIntent.ReadText -> captureFreshFromVoice(VisualTask(CaptureMode.READ_TEXT))
             VoiceIntent.CheckView -> checkView()
             VoiceIntent.FreshPrice -> inspectPrint(price = true, fresh = true)
-            VoiceIntent.Price -> inspectPrint(price = true)
-            is VoiceIntent.FindPrint -> inspectPrint(target = intent.target, fresh = intent.fresh, hinglish = intent.hinglish)
-            is VoiceIntent.PrintedDate -> inspectPrint(query = intent.query, fresh = intent.fresh)
+            VoiceIntent.Price -> inspectPrint(price = true, utterance = utterance)
+            is VoiceIntent.FindPrint -> inspectPrint(target = intent.target, fresh = intent.fresh, hinglish = intent.hinglish, utterance = utterance)
+            is VoiceIntent.PrintedDate -> inspectPrint(query = intent.query, fresh = intent.fresh, utterance = utterance)
             VoiceIntent.MedicationLimit -> respond(if (lang == AppLanguage.HINDI)
                 "फ़ोटो से दवा या खुराक की पुष्टि नहीं कर सकता। फ़ार्मासिस्ट से जाँच करवाएँ।"
                 else "I can't verify medicine or dosage from a photo. Please check with a pharmacist.")

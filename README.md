@@ -1,31 +1,39 @@
 <div align="center">
 
-[![VisionMate Beta 5 for Android. Your offline visual companion. Visi answers two questions about the same photo.](docs/launch/preview.png)](https://kuldeepxai.github.io/visionmate/)
+[![VisionMate Beta 6 for Android. Your offline visual companion. Visi answers two questions about the same photo.](docs/launch/preview.png)](https://kuldeepxai.github.io/visionmate/)
 
-**[Download Beta 5 APK · 86.8 MB](https://github.com/KuldeepxAI/visionmate/releases/download/v1.0.0-beta5/VisionMate-v1.0.0-beta5-arm64-v8a-debug.apk)** · [Listen to the demo](https://kuldeepxai.github.io/visionmate/#demo) · [Release notes](RELEASE_NOTES_v1.0.0-beta5.md)
+**[Download Beta 6 APK · 86.8 MB](https://github.com/KuldeepxAI/visionmate/releases/download/v1.0.0-beta6/VisionMate-v1.0.0-beta6-arm64-v8a-debug.apk)** · [Listen to the demo](https://kuldeepxai.github.io/visionmate/#demo) · [Release notes](RELEASE_NOTES_v1.0.0-beta6.md)
 
-[![Beta 5](https://img.shields.io/badge/Beta-5-29B6F6?style=flat-square)](https://github.com/KuldeepxAI/visionmate/releases/tag/v1.0.0-beta5)
+[![Beta 6](https://img.shields.io/badge/Beta-6-29B6F6?style=flat-square)](https://github.com/KuldeepxAI/visionmate/releases/tag/v1.0.0-beta6)
 [![Android 8 or later](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square)](#quick-start-for-users-no-coding-needed)
 [![64-bit ARM](https://img.shields.io/badge/ABI-arm64--v8a-314866?style=flat-square)](#phone-compatibility--crash-protection)
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache_2.0-F5A623?style=flat-square)](LICENSE)
 
 </div>
 
-# VisionMate Beta 5
+# VisionMate Beta 6
 
 Ask where the tea is. Then ask **“And the other one?”** Visi can follow the conversation about the same photo, even when you leave out the name of the second item.
 
 VisionMate is a free, open-source Android app for blind and low-vision people. Read printed text offline, or install the optional vision pack to ask about a scene. Speak or type in English or Hindi, with support for common Hinglish requests. No account or subscription.
 
-> **Testing only.** Beta 5 is debug-signed and debuggable. Visi uses still photos and can make mistakes. Verify important details independently. Never rely on it alone for navigation, traffic or medication decisions.
+> **Testing only.** Beta 6 is debug-signed and debuggable. Visi uses still photos and can make mistakes. Verify important details independently. Never rely on it alone for navigation, traffic or medication decisions.
 
 [Installation](#quick-start-for-users-no-coding-needed) · [Voice commands](#talk-to-visi-hands-free) · [Compatibility](#phone-compatibility--crash-protection) · [Build from source](#build-from-source-for-developers) · [Report a device issue](https://github.com/KuldeepxAI/visionmate/issues/new?template=device_report.yml)
+
+## What’s new in Beta 6
+
+- **Capture without finding a button.** In Settings → Audio and accessibility, turn on **Tap anywhere on the camera image**. Tap the idle viewfinder to use your last capture mode. This is off by default.
+- **Follow the conversation.** The redesigned results screen pairs label questions with Visi’s replies, including short follow-ups like “Aur doosra?”
+- **Interrupt or type.** The mic and keyboard stay available while Visi answers. Tap the main result or press Volume Up to interrupt. Volume Down adjusts volume.
+
+[Preview the new conversation layout with sample text](docs/launch/beta6-conversation.png) · [Beta 6 testing and limitations](RELEASE_NOTES_v1.0.0-beta6.md)
 
 ## One photo, three questions
 
 [Watch the captioned walkthrough](https://kuldeepxai.github.io/visionmate/) · [Audio description](https://kuldeepxai.github.io/visionmate/listen.mp3) · [English transcript](https://kuldeepxai.github.io/visionmate/#demo)
 
-We showed Visi [a test image](docs/launch/labels.jpg) with tea on the left, coffee on the right and one printed price. Here’s what happened on a POCO X4 Pro 5G using automated typed questions. The English narration was added separately.
+We showed Visi [a test image](docs/launch/labels.jpg) with tea on the left, coffee on the right and one printed price. Here’s what happened on a POCO X4 Pro 5G using automated typed questions. The recording and stills below show Beta 5. The English narration was added separately.
 
 | You | Visi |
 | --- | --- |
@@ -45,13 +53,13 @@ Visi located both labels. When asked about the price, it requested a closer look
 - **Know when you can lower the phone.** On a longer scene request, Visi can confirm that the picture was captured. Say “skip updates” for a quieter session.
 - **Try a shorter question.** “Kis taraf?” and “Aur batao” work in supported contexts. Mixed-language recognition varies by device, and longer answers may remain in English.
 
-[Read the POCO test results and limitations](docs/BETA5_POCO.md) · [View earlier Beta 1 screenshots](docs/media/screenshots)
+[Read the Beta 5 POCO test results and limitations](docs/BETA5_POCO.md) · [View earlier Beta 1 screenshots](docs/media/screenshots)
 
 ## Quick Start for Users (No Coding Needed!)
 
 ### Step 1. Download and install the app
-1. Open the [**Beta 5 prerelease**](https://github.com/KuldeepxAI/visionmate/releases/tag/v1.0.0-beta5) on your Android phone.
-2. Under **Assets**, download `VisionMate-v1.0.0-beta5-arm64-v8a-debug.apk`. Check its SHA-256 against the [release notes](RELEASE_NOTES_v1.0.0-beta5.md).
+1. Open the [**Beta 6 prerelease**](https://github.com/KuldeepxAI/visionmate/releases/tag/v1.0.0-beta6) on your Android phone.
+2. Under **Assets**, download `VisionMate-v1.0.0-beta6-arm64-v8a-debug.apk`. Check its SHA-256 against the [release notes](RELEASE_NOTES_v1.0.0-beta6.md).
 3. Tap the downloaded file to install.
    - *Android may ask you to allow **"Install unknown apps"** for your browser or Files app — tap **Allow** once.*
    - Stop if Android reports an unexpected security or signing warning.
@@ -76,7 +84,7 @@ Visi located both labels. When asked about the price, it requested a closer look
 ## How to Use VisionMate (Hands-Free or Buttons)
 
 ### Talk to Visi (Hands-Free)
-Tap the microphone and wait for the ready cue. Automatic listening is optional. Voice input requires an available on-device recognizer and an installed language on Android 12 or newer. Use **Type a question** if voice is unavailable. Offline speech output needs an installed voice. Mixed-language recognition and pronunciation vary by device.
+Tap the microphone and wait for the ready cue. Automatic listening is optional. Voice input requires an available on-device recognizer and an installed language on Android 12 or newer. Use the keyboard button labeled **Type a question** if voice is unavailable. Offline speech output needs an installed voice. Mixed-language recognition and pronunciation vary by device.
 
 Say “seedha jawab do” to skip spoken progress updates for this conversation. “Give me updates” restores them when automatic speech and progress cues are enabled.
 
@@ -112,7 +120,7 @@ Everything runs locally on your phone with zero backend servers:
 
 ```mermaid
 flowchart LR
-    U["Voice / Orb / Volume Up"] --> R["VoiceIntentRouter (EN / HI / Hinglish)"]
+    U["Voice / Mic / Volume Up"] --> R["VoiceIntentRouter (EN / HI / Hinglish)"]
     R -->|Fresh Photo| C["CameraX Capture + Quality Gate"]
     R -->|Follow-Up Q&A| K["Current photo context"]
     C -->|Read Text| O["ML Kit Offline OCR (Latin / Devanagari)"]

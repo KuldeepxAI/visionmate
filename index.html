@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisionMate Beta 5 | Your offline visual companion for Android</title>
+<meta name="description" content="Read printed text and ask follow-up questions about a photo. Try VisionMate for Android in English or Hindi, with common Hinglish requests.">
+<link rel="canonical" href="https://kuldeepxai.github.io/visionmate/">
+<link rel="icon" href="icon.png">
+<meta property="og:title" content="VisionMate Beta 5 · Your offline visual companion">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kuldeepxai.github.io/visionmate/">
+<meta property="og:description" content="One photo, two labels. Hear how Visi handles a follow-up in Hinglish.">
+<meta property="og:image" content="https://kuldeepxai.github.io/visionmate/preview.png">
+<meta property="og:image:alt" content="VisionMate Beta 5. Visi finds tea on the left and coffee on the right.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--navy:#091321;--blue:#54ccff;--gold:#ffb52c;--text:#e2ebf6;--dim:#bfcede}
+body{margin:0;background:var(--navy);color:var(--text);font:1.15rem/1.55 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:73rem;padding:0 clamp(1.1rem,5vw,4rem);margin:auto}
+header,nav,.brand,.actions,footer{display:flex;align-items:center;flex-wrap:wrap;gap:1rem}
+header,footer{justify-content:space-between;padding:1rem 0;border-bottom:1px solid #294158}
+.brand{font-size:1.45rem;letter-spacing:-.045em;color:white;gap:.6rem;font-weight:700}
+.brand img{width:3.4rem}
+nav{font-size:1rem;gap:1.5rem}
+a{color:var(--blue);text-underline-offset:.24em}
+a:hover{text-decoration-thickness:.17em}
+a:focus-visible,video:focus-visible,audio:focus-visible,summary:focus-visible{outline:4px solid #fff;outline-offset:5px}
+.skip{position:absolute;top:-6rem;background:#091321;padding:.6rem;z-index:5}
+.skip:focus{top:.6rem}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(2rem,6vw,6rem);align-items:center}
+section{padding:clamp(2.5rem,6vw,5rem) 0;border-bottom:1px solid #294158}
+h1,h2,h3{color:white;line-height:1.1;margin:0 0 1.2rem;letter-spacing:-.04em;text-wrap:balance}
+h1{font-size:clamp(2.6rem,5.7vw,4.6rem)}
+h2{font-size:clamp(2rem,4vw,3rem)}
+h3{font-size:1.35rem;letter-spacing:-.015em}
+p{max-width:58ch;margin:0 0 1rem}
+.kicker{color:var(--gold);font-size:.89rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.small,figcaption{font-size:1rem;color:var(--dim)}
+.actions{margin:1.7rem 0 1rem;gap:1.35rem}
+.action{display:inline-block;background:var(--gold);font-weight:700;color:#081320;padding:.8rem 1.25rem;border-radius:.8rem;text-decoration:none}
+.action:hover{text-decoration:underline}
+figure{margin:0;text-align:center}
+video{width:min(100%,16rem);border-radius:1rem;box-shadow:0 0 0 2px #39647e,0 0 65px #1b8ac733;background:#050913}
+figcaption{margin-top:.8rem}
+audio{max-width:100%;width:23rem}
+.transcript{display:grid;gap:.8rem}
+.turn{margin:0;padding:1.1rem 1.3rem;border-radius:1rem;background:#10283d;border:1px solid #29526c}
+.turn strong{color:var(--gold)}
+.turn span{display:block;margin-top:.35rem}
+.turn b{color:var(--blue)}
+details{margin:1rem 0}
+summary{cursor:pointer;color:var(--blue);font-weight:600;padding:.45rem 0}
+li{margin-bottom:.8rem}
+ol{padding-left:1.4rem}
+code{overflow-wrap:anywhere;font-size:.95rem}
+.columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;margin-top:2rem}
+footer{padding:2rem 0 3rem;border:0;font-size:1rem}
+@media(max-width:48rem){.grid,.columns{grid-template-columns:minmax(0,1fr)}.columns{gap:1rem}nav{gap:1rem}.actions{gap:1rem}h1{font-size:clamp(2rem,10vw,3.4rem)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="brand"><img src="icon.png" alt="">VisionMate</div>
+<nav aria-label="Main"><a href="#demo">Listen</a><a href="#install">Install</a><a href="https://github.com/KuldeepxAI/visionmate">GitHub</a></nav></header>
+<main id="main">
+<section class="grid" aria-labelledby="title">
+<div>
+<p class="kicker">Beta 5 · Android</p>
+<h1 id="title">Your offline visual companion.</h1>
+<p>Read a label, ask where the tea is, then ask “And the other one?” Visi can follow short questions about the same photo.</p>
+<p>VisionMate is a free, open-source Android app for blind and low-vision people. Speak or type in English or Hindi. Visi also understands common Hinglish requests.</p>
+<div class="actions"><a class="action" href="#install">Get Beta 5</a><a href="#demo">Hear the example</a></div>
+<p class="small">Testing build · Still photos · No account or subscription</p>
+</div>
+<figure><video controls playsinline preload="metadata" poster="conversation.jpg" aria-label="Visi reads two labels on a POCO X4 Pro" aria-describedby="description"><source src="beta5.mp4" type="video/mp4"><track kind="captions" srclang="en" src="demo.vtt" label="English"><a href="beta5.mp4">Download video</a></video>
+<figcaption>Beta 5 on a POCO X4 Pro · 19 seconds</figcaption></figure>
+</section>
+<section class="grid" id="demo" aria-labelledby="example">
+<div>
+<p class="kicker">A conversation in Hinglish</p>
+<h2 id="example">Two labels. One price.</h2>
+<p id="description">We gave Visi a <a href="labels.jpg">test image</a> with tea on the left, coffee on the right and one price of 120 rupees. With two possible packets, Visi asked for a closer view.</p>
+<p class="small">The walkthrough shows real app responses to automated typed questions. We added an English narration. Your phone’s speech may sound different.</p>
+<audio controls preload="metadata" src="listen.mp3" aria-label="English audio description of the label conversation"></audio>
+<details><summary>English narration transcript</summary>
+<p>VisionMate reads two labels and one price. We type, “Where’s the tea?” Visi says it’s on the left. “And the other one?” Coffee’s on the right. “The price?” With two labels in view, Visi asks for a closer look at one packet.</p></details>
+<p><a href="listen.mp3">Download audio</a> · <a href="beta5.mp4">Download video</a></p>
+</div>
+<div class="transcript">
+<p class="turn"><strong>You</strong> <span lang="hi-Latn">Chai kidhar hai?</span><span><b>Visi</b></span><span lang="hi-Latn">Left pe tea likha hai.</span></p>
+<p class="turn"><strong>You</strong> <span lang="hi-Latn">Aur doosra?</span><span><b>Visi</b></span><span lang="hi-Latn">Right pe coffee likha hai.</span></p>
+<p class="turn"><strong>You</strong> <span lang="hi-Latn">Daam?</span><span><b>Visi</b></span><span lang="hi-Latn">Ek packet ka price paas se dikhaoge?</span></p>
+</div></section>
+<section aria-labelledby="new">
+<h2 id="new">What changed in Beta 5</h2>
+<div class="columns">
+<div><h3>Stay with one photo</h3><p>Ask a follow-up or correct a subject with “bottle nahi, laptop”. Taking another photo clears the previous photo’s topics.</p></div>
+<div><h3>Know when to lower the phone</h3><p>During a longer scene request, Visi can confirm when it has the picture. Say “skip updates” if you prefer to wait quietly.</p></div>
+<div><h3>Ask for a fresh view</h3><p>Visi uses still photos. Say “look again” for a new camera view. If you imported an image, return to the camera first.</p></div>
+</div></section>
+<section id="install" aria-labelledby="get">
+<p class="kicker">Android 8 or later · arm64-v8a</p>
+<h2 id="get">Try VisionMate Beta 5</h2>
+<p>This APK is debug-signed and debuggable. Use it for testing only. If you installed Beta 1 from GitHub, try updating in place to keep your settings and packs.</p>
+<div class="actions"><a class="action" href="https://github.com/KuldeepxAI/visionmate/releases/download/v1.0.0-beta5/VisionMate-v1.0.0-beta5-arm64-v8a-debug.apk">Download APK · 86.8 MB</a><a href="https://github.com/KuldeepxAI/visionmate/releases/tag/v1.0.0-beta5">GitHub release notes</a></div>
+<details><summary>Verify the APK checksum</summary><p>SHA-256</p><code>d8b3c7f9cdfe26a421b18a9e7ebdb99cb9081ddca9049ffab1d673d9bedaaa86</code></details>
+<ol>
+<li>Open the downloaded APK on Android. Stop if Android reports an unexpected security or signing warning.</li>
+<li>Choose English or Hindi. Read Text works offline immediately. Voice input requires a supported on-device recognizer and language on Android 12 or later. You can also type.</li>
+<li>For richer scene descriptions, check compatibility in Settings. Download the optional VisionPsy2-850M pack (about 578 MB) or import it locally. Offline voices and Hindi translation may need separate setup.</li>
+</ol>
+<p>Photos and recognized text stay on your phone. Bundled ML Kit components may collect diagnostic metrics.</p>
+<p><strong>Check important answers.</strong> Visi can misread text, miss objects or misunderstand a question. Never rely on it alone for navigation, crossing roads or medication decisions.</p>
+</section>
+</main>
+<footer><a href="https://github.com/KuldeepxAI/visionmate/issues/new?template=device_report.yml">Report a device issue</a><a href="https://github.com/KuldeepxAI/visionmate/blob/main/docs/BETA5_POCO.md">Read the POCO test report</a><a href="https://github.com/KuldeepxAI/visionmate">Source code and license</a></footer>
+</div></body></html>
